@@ -1,0 +1,374 @@
+/* Demo SDS Theme - Complete token set matching production SDS */
+:root {
+  /* Color Primitives - Brand & Gray */
+  --sds-color-brand-100: #f5f5f5;
+  --sds-color-brand-200: #e6e6e6;
+  --sds-color-brand-300: #d9d9d9;
+  --sds-color-brand-400: #b3b3b3;
+  --sds-color-brand-500: #757575;
+  --sds-color-brand-600: #444444;
+  --sds-color-brand-700: #383838;
+  --sds-color-brand-800: #2c2c2c;
+  --sds-color-brand-900: #1e1e1e;
+  --sds-color-brand-1000: #111111;
+  
+  --sds-color-gray-100: #f5f5f5;
+  --sds-color-gray-200: #e6e6e6;
+  --sds-color-gray-300: #d9d9d9;
+  --sds-color-gray-400: #b3b3b3;
+  --sds-color-gray-500: #757575;
+  --sds-color-gray-600: #444444;
+  --sds-color-gray-700: #383838;
+  --sds-color-gray-800: #2c2c2c;
+  --sds-color-gray-900: #1e1e1e;
+  --sds-color-gray-1000: #111111;
+  
+  /* Color Primitives - Functional Colors */
+  --sds-color-red-100: #fee9e7;
+  --sds-color-red-200: #fdd3d0;
+  --sds-color-red-300: #fcb3ad;
+  --sds-color-red-400: #f4776a;
+  --sds-color-red-500: #ec221f;
+  --sds-color-red-600: #900b09;
+  --sds-color-red-700: #900b09;
+  --sds-color-red-800: #6c0704;
+  --sds-color-red-900: #500503;
+  --sds-color-red-1000: #300603;
+  
+  --sds-color-green-100: #ebffee;
+  --sds-color-green-200: #cff7d3;
+  --sds-color-green-300: #aff4c6;
+  --sds-color-green-400: #85e0a3;
+  --sds-color-green-500: #14ae5c;
+  --sds-color-green-600: #009951;
+  --sds-color-green-700: #008043;
+  --sds-color-green-800: #02542d;
+  --sds-color-green-900: #024023;
+  --sds-color-green-1000: #062d1b;
+  
+  --sds-color-yellow-100: #fffbeb;
+  --sds-color-yellow-200: #fff1c2;
+  --sds-color-yellow-300: #ffe8a3;
+  --sds-color-yellow-400: #e8b931;
+  --sds-color-yellow-500: #e5a000;
+  --sds-color-yellow-600: #bf6a02;
+  --sds-color-yellow-700: #975102;
+  --sds-color-yellow-800: #682d03;
+  --sds-color-yellow-900: #522504;
+  --sds-color-yellow-1000: #401b01;
+  
+  /* Color Primitives - Pink */
+  --sds-color-pink-100: #fcf1fd;
+  --sds-color-pink-200: #fae1fa;
+  --sds-color-pink-300: #f5c0ef;
+  --sds-color-pink-400: #f19edc;
+  --sds-color-pink-500: #ea3fb8;
+  --sds-color-pink-600: #d732a8;
+  --sds-color-pink-700: #ba2a92;
+  --sds-color-pink-800: #8a226f;
+  --sds-color-pink-900: #57184a;
+  --sds-color-pink-1000: #3f1536;
+  
+  /* Color Primitives - Black */
+  --sds-color-black-100: #0c0c0d0d;
+  --sds-color-black-200: #0c0c0d1a;
+  --sds-color-black-300: #0c0c0d33;
+  --sds-color-black-400: #0c0c0d66;
+  --sds-color-black-500: #0c0c0db2;
+  --sds-color-black-600: #0c0c0dcc;
+  --sds-color-black-700: #0c0c0dd9;
+  --sds-color-black-800: #0c0c0de5;
+  --sds-color-black-900: #0c0c0df2;
+  --sds-color-black-1000: #0c0c0d;
+  
+  /* Color Primitives - White */
+  --sds-color-white-100: #ffffff0d;
+  --sds-color-white-200: #ffffff1a;
+  --sds-color-white-300: #ffffff33;
+  --sds-color-white-400: #ffffff66;
+  --sds-color-white-500: #ffffffb2;
+  --sds-color-white-600: #ffffffcc;
+  --sds-color-white-700: #ffffffd9;
+  --sds-color-white-800: #ffffffe5;
+  --sds-color-white-900: #fffffff2;
+  --sds-color-white-1000: #ffffff;
+  
+  /* Color Primitives - Slate (for neutral tokens) */
+  --sds-color-slate-100: #f3f3f3;
+  --sds-color-slate-200: #e3e3e3;
+  --sds-color-slate-300: #cdcdcd;
+  --sds-color-slate-400: #b2b2b2;
+  --sds-color-slate-500: #949494;
+  --sds-color-slate-600: #767676;
+  --sds-color-slate-700: #5a5a5a;
+  --sds-color-slate-800: #434343;
+  --sds-color-slate-900: #303030;
+  --sds-color-slate-1000: #242424;
+  
+  /* Semantic Colors */
+  --sds-color-background-brand-default: var(--sds-color-brand-800);
+  --sds-color-background-brand-hover: var(--sds-color-brand-900);
+  --sds-color-background-default-default: var(--sds-color-white-1000);
+  --sds-color-background-default-secondary: var(--sds-color-gray-100);
+  --sds-color-background-danger-default: var(--sds-color-red-500);
+  --sds-color-background-positive-default: var(--sds-color-green-500);
+  --sds-color-background-positive-hover: var(--sds-color-green-600);
+  --sds-color-background-positive-secondary: var(--sds-color-green-200);
+  --sds-color-background-positive-secondary-hover: var(--sds-color-green-300);
+  --sds-color-background-positive-tertiary: var(--sds-color-green-100);
+  --sds-color-background-positive-tertiary-hover: var(--sds-color-green-200);
+  
+  --sds-color-background-warning-default: var(--sds-color-yellow-400);
+  --sds-color-background-warning-hover: var(--sds-color-yellow-500);
+  --sds-color-background-warning-secondary: var(--sds-color-yellow-200);
+  --sds-color-background-warning-secondary-hover: var(--sds-color-yellow-300);
+  --sds-color-background-warning-tertiary: var(--sds-color-yellow-100);
+  --sds-color-background-warning-tertiary-hover: var(--sds-color-yellow-200);
+  
+  --sds-color-background-disabled-default: var(--sds-color-brand-300);
+  --sds-color-background-utilities-blanket: #000000b2;
+  --sds-color-background-utilities-measurement: var(--sds-color-pink-200);
+  --sds-color-background-utilities-overlay: #00000080;
+  --sds-color-background-utilities-scrim: #ffffffcc;
+  
+  --sds-color-background-neutral-default: var(--sds-color-slate-700);
+  --sds-color-background-neutral-hover: var(--sds-color-slate-800);
+  --sds-color-background-neutral-secondary: var(--sds-color-slate-300);
+  --sds-color-background-neutral-secondary-hover: var(--sds-color-slate-400);
+  --sds-color-background-neutral-tertiary: var(--sds-color-slate-200);
+  --sds-color-background-neutral-tertiary-hover: var(--sds-color-slate-300);
+  
+  --sds-color-border-brand-default: var(--sds-color-brand-800);
+  --sds-color-border-brand-secondary: var(--sds-color-brand-600);
+  --sds-color-border-brand-tertiary: var(--sds-color-brand-500);
+  
+  --sds-color-border-default-default: var(--sds-color-gray-300);
+  --sds-color-border-default-secondary: var(--sds-color-gray-500);
+  --sds-color-border-default-tertiary: var(--sds-color-gray-700);
+  
+  --sds-color-border-danger-default: var(--sds-color-red-700);
+  --sds-color-border-danger-secondary: var(--sds-color-red-600);
+  --sds-color-border-danger-tertiary: var(--sds-color-red-500);
+  
+  --sds-color-border-positive-default: var(--sds-color-green-800);
+  --sds-color-border-positive-secondary: var(--sds-color-green-600);
+  --sds-color-border-positive-tertiary: var(--sds-color-green-500);
+  
+  --sds-color-border-warning-default: var(--sds-color-yellow-900);
+  --sds-color-border-warning-secondary: var(--sds-color-yellow-700);
+  --sds-color-border-warning-tertiary: var(--sds-color-yellow-600);
+  
+  --sds-color-border-disabled-default: var(--sds-color-brand-400);
+  --sds-color-border-utilities-measurement: var(--sds-color-pink-400);
+  --sds-color-border-utilities-swatch: #0000003d;
+  
+  --sds-color-border-neutral-default: var(--sds-color-slate-900);
+  --sds-color-border-neutral-secondary: var(--sds-color-slate-600);
+  --sds-color-border-neutral-tertiary: var(--sds-color-slate-400);
+  
+  --sds-color-text-brand-default: var(--sds-color-brand-800);
+  --sds-color-text-brand-on-brand: var(--sds-color-brand-100);
+  --sds-color-text-default-default: var(--sds-color-gray-900);
+  --sds-color-text-default-secondary: var(--sds-color-gray-500);
+  
+  --sds-color-text-neutral-default: var(--sds-color-slate-900);
+  --sds-color-text-neutral-on-neutral: var(--sds-color-slate-100);
+  --sds-color-text-neutral-secondary: var(--sds-color-slate-700);
+  --sds-color-text-neutral-tertiary: var(--sds-color-slate-600);
+  
+  --sds-color-text-warning-default: var(--sds-color-yellow-900);
+  --sds-color-text-warning-on-warning: var(--sds-color-yellow-900);
+  --sds-color-text-warning-secondary: var(--sds-color-yellow-700);
+  --sds-color-text-warning-tertiary: var(--sds-color-yellow-600);
+  
+  --sds-color-text-disabled-default: var(--sds-color-brand-500);
+  
+  /* Typography */
+  --sds-typography-family-sans: "Inter", sans-serif;
+  --sds-typography-family-mono: "Monaco", monospace;
+  --sds-typography-scale-01: 0.75rem;
+  --sds-typography-scale-02: 0.875rem;
+  --sds-typography-scale-03: 1rem;
+  --sds-typography-scale-04: 1.25rem;
+  --sds-typography-scale-05: 1.5rem;
+  --sds-typography-scale-06: 2rem;
+  
+  --sds-typography-weight-regular: 400;
+  --sds-typography-weight-medium: 500;
+  --sds-typography-weight-semibold: 600;
+  --sds-typography-weight-bold: 700;
+  
+  /* Font Tokens */
+  --sds-font-body-base: normal var(--sds-typography-weight-regular) var(--sds-typography-scale-03) var(--sds-typography-family-sans);
+  --sds-font-body-small: normal var(--sds-typography-weight-regular) var(--sds-typography-scale-02) var(--sds-typography-family-sans);
+  --sds-font-heading: normal var(--sds-typography-weight-semibold) var(--sds-typography-scale-05) var(--sds-typography-family-sans);
+  --sds-font-subheading: normal var(--sds-typography-weight-medium) var(--sds-typography-scale-04) var(--sds-typography-family-sans);
+  --sds-font-title-hero: normal var(--sds-typography-weight-bold) var(--sds-typography-scale-06) var(--sds-typography-family-sans);
+  
+  /* Size Tokens */
+  --sds-size-radius-100: 0.25rem;
+  --sds-size-radius-200: 0.5rem;
+  --sds-size-space-100: 0.25rem;
+  --sds-size-space-200: 0.5rem;
+  --sds-size-space-300: 0.75rem;
+  --sds-size-space-400: 1rem;
+  --sds-size-stroke-border: 0.0625rem;
+}
+
+/* Component Styles */
+.button {
+  --border-radius: var(--sds-size-radius-200);
+  align-items: center;
+  box-shadow: inset 0 0 0 var(--sds-size-stroke-border) var(--button-border-color);
+  border-radius: var(--border-radius);
+  background: var(--button-background-color);
+  color: var(--button-color);
+  cursor: pointer;
+  display: inline-flex;
+  font: var(--button-font);
+  gap: var(--sds-size-space-200);
+  justify-content: center;
+  line-height: 1;
+  padding: var(--button-padding-y) var(--button-padding-x);
+  position: relative;
+  white-space: nowrap;
+  border: none;
+}
+
+.button-size-small {
+  --button-font: var(--sds-font-body-small);
+  --button-padding-x: var(--sds-size-space-200);
+  --button-padding-y: var(--sds-size-space-200);
+}
+
+.button-size-medium {
+  --button-font: var(--sds-font-body-base);
+  --button-padding-x: var(--sds-size-space-300);
+  --button-padding-y: var(--sds-size-space-300);
+}
+
+.button-variant-primary {
+  --button-background-color: var(--sds-color-background-brand-default);
+  --button-border-color: var(--sds-color-border-brand-default);
+  --button-color: var(--sds-color-text-brand-on-brand);
+}
+
+.button-variant-primary:hover {
+  --button-background-color: var(--sds-color-background-brand-hover);
+}
+
+.button-variant-neutral {
+  --button-background-color: var(--sds-color-background-neutral-tertiary);
+  --button-border-color: var(--sds-color-border-neutral-tertiary);
+  --button-color: var(--sds-color-text-neutral-default);
+}
+
+.button-variant-neutral-alt {
+  --button-background-color: var(--sds-color-background-default-secondary);
+  --button-border-color: var(--sds-color-border-default-default);
+  --button-color: var(--sds-color-text-default-default);
+}
+
+.button-variant-subtle {
+  --button-background-color: transparent;
+  --button-border-color: transparent;
+  --button-color: var(--sds-color-text-brand-default);
+}
+
+.button-variant-danger-primary {
+  --button-background-color: var(--sds-color-background-danger-default);
+  --button-border-color: var(--sds-color-border-danger-secondary);
+  --button-color: var(--sds-color-text-danger-on-danger);
+}
+
+.button-variant-danger-subtle {
+  --button-background-color: transparent;
+  --button-border-color: transparent;
+  --button-color: var(--sds-color-text-danger-default);
+}
+
+/* Button States */
+.button-variant-primary:hover {
+  --button-background-color: var(--sds-color-background-brand-hover);
+  --button-border-color: var(--sds-color-border-brand-default);
+}
+
+.button-variant-neutral:hover {
+  --button-background-color: var(--sds-color-background-neutral-tertiary-hover);
+}
+
+.button-variant-neutral-alt:hover {
+  --button-background-color: var(--sds-color-background-default-secondary-hover);
+}
+
+.button-variant-subtle:hover {
+  --button-background-color: var(--sds-color-background-default-default-hover);
+}
+
+.button-variant-danger-primary:hover {
+  --button-background-color: var(--sds-color-background-danger-hover);
+  --button-border-color: var(--sds-color-border-danger-default);
+}
+
+.button-variant-danger-subtle:hover {
+  --button-background-color: var(--sds-color-background-danger-tertiary-hover);
+}
+
+.button:disabled, .button[data-disabled] {
+  cursor: default;
+  pointer-events: none;
+  --button-background-color: var(--sds-color-background-disabled-default);
+  --button-border-color: var(--sds-color-border-disabled-default);
+  --button-color: var(--sds-color-text-disabled-default);
+}
+
+.button:focus-visible, .button[data-focus-visible] {
+  outline: none;
+  position: relative;
+}
+
+.button:focus-visible::before, .button[data-focus-visible]::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: calc(var(--sds-size-radius-200) + 3px);
+  box-shadow: 0 0 0 var(--sds-size-stroke-focus-ring) var(--sds-color-border-brand-default);
+}
+
+.button-variant-subtle {
+  --button-background-color: transparent;
+  --button-border-color: transparent;
+  --button-color: var(--sds-color-text-brand-default);
+}
+
+.button-variant-danger-primary {
+  --button-background-color: var(--sds-color-background-danger-default);
+  --button-border-color: var(--sds-color-border-danger-default);
+  --button-color: var(--sds-color-text-brand-on-brand);
+}
+
+.input {
+  font: var(--sds-font-body-base);
+  padding: var(--sds-size-space-200) var(--sds-size-space-300);
+  border: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
+  border-radius: var(--sds-size-radius-200);
+  background: var(--sds-color-background-default-default);
+  color: var(--sds-color-text-default-default);
+}
+
+.card {
+  border: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
+  border-radius: var(--sds-size-radius-200);
+  background: var(--sds-color-background-default-default);
+  overflow: hidden;
+}
+
+.card-header {
+  padding: var(--sds-size-space-400);
+  background: var(--sds-color-background-default-secondary);
+  border-bottom: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
+}
+
+.card-body {
+  padding: var(--sds-size-space-400);
+} 

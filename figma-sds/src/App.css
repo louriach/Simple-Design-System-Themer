@@ -1,0 +1,30 @@
+.app-content {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-examples {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-examples .tab-list {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--sds-color-background-default-default);
+  border-bottom: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
+  padding: 0 var(--sds-size-space-400);
+}
+
+.app-examples .tab-panel {
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* Ensure proper spacing for tab content */
+.app-examples .tab-panel > * {
+  width: 100%;
+} 
