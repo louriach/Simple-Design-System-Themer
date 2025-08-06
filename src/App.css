@@ -441,7 +441,6 @@
 }
 
 .header-content {
-  max-width: 1400px;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -509,120 +508,99 @@
   margin: 0 auto;
 }
 
-/* Token Controls Sidebar */
+/* Token Controls Sidebar - Using SDS tokens */
 .token-controls {
-  width: 400px;
-  background: var(--app-surface);
-  border-right: 1px solid var(--app-border);
+  width: 25%;
+  background: var(--sds-color-background-default-default);
+  border-right: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
   display: flex;
   flex-direction: column;
   max-height: calc(100vh - 80px);
-  overflow: hidden;
-}
-
-.category-tabs {
-  display: flex;
-  background: var(--app-secondary);
-  border-bottom: 1px solid var(--app-border);
-  overflow-x: auto;
-}
-
-.category-tab {
-  padding: 0.75rem 1rem;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--app-text-muted);
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.category-tab.active {
-  background: var(--app-surface);
-  color: var(--app-text);
-  border-bottom: 2px solid var(--app-primary);
-}
-
-.token-count {
-  background: var(--app-border);
-  color: var(--app-text-muted);
-  font-size: 0.75rem;
-  padding: 2px 6px;
-  border-radius: 12px;
-  min-width: 20px;
-  text-align: center;
-}
-
-.category-tab.active .token-count {
-  background: var(--app-primary);
-  color: white;
-}
-
-/* Token List */
-.token-list {
-  flex: 1;
   overflow-y: auto;
-  padding: 1.5rem;
 }
 
-.token-list h3 {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--app-text);
-  margin-bottom: 1rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--app-border);
+/* Removed category-tabs CSS - now using SDS Accordion */
+
+/* Remove hover effects on accordion items */
+.accordion-item:has(.accordion-item-title > button[data-hovered]) {
+  background: var(--sds-color-background-default-secondary) !important;
 }
 
-.tokens-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+.accordion-item[data-expanded]:has(.accordion-item-title > button[data-hovered]) {
+  background: var(--sds-color-background-default-default) !important;
 }
 
-/* Token Control Styles */
+/* Removed token-list CSS - now using SDS components */
+
+/* Removed tokens-grid CSS - now using SDS Flex components */
+
+/* Token Control Styles - Using SDS tokens */
 .token-control-wrapper {
-  background: var(--app-surface);
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius);
-  padding: 1rem;
-
+  background: var(--sds-color-background-default-default);
+  border: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
+  border-radius: var(--sds-size-radius-200);
+  padding: var(--sds-size-space-300);
+  width: 100%;
 }
 
 
 
 .token-info {
-  margin-bottom: 0.75rem;
+  margin-bottom: var(--sds-size-space-200);
 }
 
 .token-label {
   display: block;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--app-text);
-  margin-bottom: 0.25rem;
+  font-size: var(--sds-typography-scale-02);
+  font-weight: var(--sds-typography-weight-medium);
+  color: var(--sds-color-text-default-default);
+  margin-bottom: var(--sds-size-space-100);
 }
 
 .token-description {
-  font-size: 0.75rem;
-  color: var(--app-text-muted);
+  font-size: var(--sds-typography-scale-01);
+  color: var(--sds-color-text-default-secondary);
   font-style: italic;
 }
 
 /* Color Controls */
 .token-control-color {
   display: flex;
-  gap: 0.75rem;
+  gap: var(--sds-size-space-200);
   align-items: center;
+}
+
+.color-mode-toggle {
+  display: flex;
+  align-items: center;
+}
+
+.mode-toggle-btn {
+  background: var(--sds-color-background-default-secondary);
+  border: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
+  border-radius: var(--sds-size-radius-200);
+  padding: var(--sds-size-space-100);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mode-toggle-btn:hover {
+  background: var(--sds-color-background-default-secondary-hover);
 }
 
 .color-input-group {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--sds-size-space-200);
+  flex: 1;
+}
+
+.color-alias-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sds-size-space-200);
   flex: 1;
 }
 
@@ -641,6 +619,152 @@
   font-size: 0.875rem;
 }
 
+/* Generic Custom Dropdown */
+.custom-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.custom-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: var(--sds-size-space-200);
+  border: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
+  border-radius: var(--sds-size-radius-200);
+  background: var(--sds-color-background-default-default);
+  cursor: pointer;
+  font-size: var(--sds-typography-scale-02);
+}
+
+.custom-dropdown-trigger:hover {
+  border-color: var(--sds-color-border-default-secondary);
+}
+
+.custom-dropdown-selected {
+  display: flex;
+  align-items: center;
+  gap: var(--sds-size-space-200);
+  flex: 1;
+}
+
+.custom-dropdown-text {
+  color: var(--sds-color-text-default-default);
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.custom-dropdown-arrow {
+  color: var(--sds-color-text-default-secondary);
+  font-size: 12px;
+  margin-left: var(--sds-size-space-100);
+}
+
+.custom-dropdown-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: var(--sds-color-background-default-default);
+  border: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
+  border-radius: var(--sds-size-radius-200);
+  box-shadow: var(--sds-effects-shadows-drop-shadow-200);
+  margin-top: var(--sds-size-space-100);
+  max-height: 300px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.custom-dropdown-search {
+  padding: var(--sds-size-space-200);
+  border-bottom: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
+}
+
+.custom-dropdown-search-input {
+  width: 100%;
+  padding: var(--sds-size-space-150);
+  border: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
+  border-radius: var(--sds-size-radius-200);
+  font-size: var(--sds-typography-scale-02);
+  background: var(--sds-color-background-default-default);
+  color: var(--sds-color-text-default-default);
+}
+
+.custom-dropdown-search-input:focus {
+  outline: none;
+  border-color: var(--sds-color-border-brand-default);
+}
+
+.custom-dropdown-options {
+  overflow-y: auto;
+  flex: 1;
+}
+
+.custom-dropdown-option {
+  display: flex;
+  align-items: center;
+  gap: var(--sds-size-space-200);
+  padding: var(--sds-size-space-200);
+  cursor: pointer;
+  border-bottom: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
+}
+
+.custom-dropdown-option:last-child {
+  border-bottom: none;
+}
+
+.custom-dropdown-option:hover {
+  background: var(--sds-color-background-default-secondary);
+}
+
+.custom-dropdown-option.selected {
+  background: var(--sds-color-background-brand-tertiary);
+  color: var(--sds-color-text-brand-default);
+}
+
+.custom-dropdown-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sds-size-space-050);
+  flex: 1;
+}
+
+.custom-dropdown-option-label {
+  font-size: var(--sds-typography-scale-02);
+  font-weight: var(--sds-typography-weight-medium);
+  color: var(--sds-color-text-default-default);
+}
+
+.custom-dropdown-option.selected .custom-dropdown-option-label {
+  color: var(--sds-color-text-brand-default);
+}
+
+.custom-dropdown-no-results {
+  padding: var(--sds-size-space-600);
+  text-align: center;
+  color: var(--sds-color-text-default-secondary);
+  font-size: var(--sds-typography-scale-02);
+  font-style: italic;
+}
+
+/* Color-specific preview swatches */
+.color-preview-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--sds-size-radius-100);
+  border: var(--sds-size-stroke-border) solid var(--sds-color-border-default-default);
+  flex-shrink: 0;
+}
+
+.custom-dropdown-option .color-preview-swatch {
+  width: 20px;
+  height: 20px;
+}
+
 .color-preview {
   width: 24px;
   height: 24px;
@@ -652,7 +776,7 @@
 /* Size Controls */
 .token-control-size {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--sds-size-space-200);
   align-items: center;
 }
 
@@ -668,14 +792,11 @@
   white-space: nowrap;
 }
 
-/* Typography Controls */
-.typography-select {
-  width: 100%;
-}
+/* Typography Controls - now using custom dropdown */
 
 .token-control-typography-scale {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--sds-size-space-200);
   align-items: center;
 }
 

@@ -2,6 +2,25 @@ import React, { useState, useEffect } from 'react';
 import { parseDesignTokens, generateUpdatedCSS, type ParsedTokens, type DesignToken } from './token-parser';
 import { TokenControl } from './components/TokenControl';
 import { ComponentPreview } from './components/ComponentPreview';
+
+// Import SDS components for collapsible sections
+import { 
+  Accordion, 
+  AccordionItem, 
+  Button,
+  Text,
+  TextHeading 
+} from '../figma-sds/src/ui/primitives';
+import { Flex, Section } from '../figma-sds/src/ui/layout';
+
+// Import SDS CSS
+import '../figma-sds/src/ui/primitives/Accordion/accordion.css';
+import '../figma-sds/src/ui/primitives/Button/button.css';
+import '../figma-sds/src/ui/primitives/Text/text.css';
+import '../figma-sds/src/ui/layout/Flex/flex.css';
+import '../figma-sds/src/ui/layout/Section/section.css';
+import '../figma-sds/src/icons.css';
+
 import './App.css';
 
 // Demo SDS theme CSS - Complete token set matching production SDS
@@ -540,10 +559,25 @@ const demoThemeCSS = `
 }
 `;
 
+// Helper function to sort tokens within collections
+function sortTokensInCollection(tokens: DesignToken[]): DesignToken[] {
+  return tokens.sort((a, b) => {
+    // For primitive colors, sort by numeric suffix
+    if (a.collection === 'Primitives' && b.collection === 'Primitives') {
+      const aNum = parseInt(a.name.split('-').pop() || '0');
+      const bNum = parseInt(b.name.split('-').pop() || '0');
+      if (aNum !== bNum) return aNum - bNum;
+    }
+    
+    // Default alphabetical sort
+    return a.name.localeCompare(b.name);
+  });
+}
+
 function App() {
   const [parsedTokens, setParsedTokens] = useState<ParsedTokens | null>(null);
   const [tokenUpdates, setTokenUpdates] = useState<Record<string, string>>({});
-  const [activeCategory, setActiveCategory] = useState<string>('colors');
+  // Removed activeCategory state - using accordion sections instead
   const [customCSS, setCustomCSS] = useState<string>(demoThemeCSS);
   const [showPreview, setShowPreview] = useState<boolean>(true);
 
@@ -613,7 +647,6 @@ function App() {
   }
 
   const categories = Object.keys(parsedTokens) as Array<keyof ParsedTokens>;
-  const currentTokens = parsedTokens[activeCategory as keyof ParsedTokens]?.tokens || [];
 
   return (
     <div className="app">
@@ -643,54 +676,98 @@ function App() {
 
       <div className={`app-content ${showPreview ? 'with-preview' : 'full-width'}`}>
         <aside className="token-controls">
-          <div className="category-tabs">
-            {categories.map(category => (
-              <button
-                key={category}
-                onClick={() => setActiveCategory(category)}
-                className={`category-tab ${activeCategory === category ? 'active' : ''}`}
-              >
-                {category.charAt(0).toUpperCase() + category.slice(1)}
-                <span className="token-count">
-                  {parsedTokens[category].tokens.length}
-                </span>
-              </button>
-            ))}
-          </div>
+          <Section padding="600">
+            <Flex direction="column" gap="400">
+              <TextHeading>Design Tokens</TextHeading>
+              
+                              <Accordion>
+                  {categories.map(category => {
+                    const categoryData = parsedTokens?.[category];
+                    const categoryTokens = categoryData?.tokens || [];
+                    const collections = categoryData?.collections || {};
+                    
+                    return (
+                      <AccordionItem key={category} title={category.charAt(0).toUpperCase() + category.slice(1)}>
+                        <Flex 
+                          alignPrimary="end" 
+                          alignSecondary="center" 
+                          style={{ marginBottom: 'var(--sds-size-space-200)' } as React.CSSProperties}
+                        >
+                          <Text 
+                            style={{
+                              background: 'var(--sds-color-background-neutral-tertiary)',
+                              color: 'var(--sds-color-text-neutral-default)',
+                              fontSize: 'var(--sds-typography-scale-01)',
+                              padding: 'var(--sds-size-space-050) var(--sds-size-space-200)',
+                              borderRadius: 'var(--sds-size-radius-full)',
+                              minWidth: '20px',
+                              textAlign: 'center'
+                            } as React.CSSProperties}
+                          >
+                            {categoryTokens.length}
+                          </Text>
+                        </Flex>
 
-          <div className="token-list">
-            <h3>{activeCategory.charAt(0).toUpperCase() + activeCategory.slice(1)} Tokens</h3>
-            
-            {currentTokens.length === 0 ? (
-              <p>No tokens found in this category.</p>
-            ) : (
-              <div className="tokens-grid">
-                {currentTokens.slice(0, 10).map((token: DesignToken) => (
-                  <TokenControl
-                    key={token.name}
-                    token={token}
-                    value={tokenUpdates[token.name] || token.value}
-                    onChange={(newValue) => handleTokenChange(token.name, newValue)}
-                  />
-                ))}
-                {currentTokens.length > 10 && (
-                  <p style={{ textAlign: 'center', color: 'var(--app-text-muted)', fontStyle: 'italic' }}>
-                    Showing first 10 tokens. {currentTokens.length - 10} more available.
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
+                        {/* Nested accordion for variable collections */}
+                        <Accordion>
+                          {Object.entries(collections).map(([collectionName, collectionTokens]) => (
+                            <AccordionItem key={collectionName} title={collectionName}>
+                              <Flex 
+                                alignPrimary="end" 
+                                alignSecondary="center" 
+                                style={{ marginBottom: 'var(--sds-size-space-200)' } as React.CSSProperties}
+                              >
+                                <Text 
+                                  style={{
+                                    background: 'var(--sds-color-background-brand-tertiary)',
+                                    color: 'var(--sds-color-text-brand-default)',
+                                    fontSize: 'var(--sds-typography-scale-01)',
+                                    padding: 'var(--sds-size-space-050) var(--sds-size-space-150)',
+                                    borderRadius: 'var(--sds-size-radius-100)',
+                                    minWidth: '18px',
+                                    textAlign: 'center'
+                                  } as React.CSSProperties}
+                                >
+                                  {collectionTokens.length}
+                                </Text>
+                              </Flex>
+                              
+                              <Flex 
+                                direction="column" 
+                                gap="200" 
+                                style={{ 
+                                  padding: 'var(--sds-size-space-200) 0'
+                                } as React.CSSProperties}
+                              >
+                                {sortTokensInCollection(collectionTokens).map((token: DesignToken) => (
+                                  <TokenControl
+                                    key={token.name}
+                                    token={token}
+                                    value={tokenUpdates[token.name] || token.value}
+                                    onChange={(newValue) => handleTokenChange(token.name, newValue)}
+                                    allTokens={Object.values(parsedTokens).flatMap(category => category.tokens)}
+                                  />
+                                ))}
+                              </Flex>
+                            </AccordionItem>
+                          ))}
+                        </Accordion>
+                      </AccordionItem>
+                    );
+                  })}
+                </Accordion>
+            </Flex>
+          </Section>
         </aside>
 
-        {showPreview && (
-          <main className="preview-area">
-            <ComponentPreview 
-              customCSS={customCSS}
-              selectedComponents={['hero', 'pricing', 'product-grid', 'faqs', 'cards', 'dialogs', 'components']}
-            />
-          </main>
-        )}
+                    {showPreview && (
+              <main className="preview-area">
+                <ComponentPreview 
+                  customCSS={customCSS}
+                  selectedComponents={['hero', 'pricing', 'product-grid', 'faqs', 'cards', 'dialogs', 'components']}
+                />
+              </main>
+            )}
       </div>
     </div>
   );
