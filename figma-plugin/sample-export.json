@@ -1,0 +1,132 @@
+{
+  "metadata": {
+    "exportType": "figma-plugin",
+    "version": "1.0",
+    "source": "Simple Design System Themer",
+    "exportedAt": "2024-01-15T10:30:00.000Z",
+    "totalTokens": 15,
+    "modifiedTokens": 3
+  },
+  "tokens": {
+    "sds-color-brand-100": {
+      "originalValue": "#f5f5f5",
+      "currentValue": "#f5f5f5",
+      "isModified": false,
+      "type": "color",
+      "collection": "Primitives",
+      "isPrimitive": true
+    },
+    "sds-color-brand-800": {
+      "originalValue": "#2c2c2c",
+      "currentValue": "#ff0000",
+      "isModified": true,
+      "type": "color",
+      "collection": "Primitives",
+      "isPrimitive": true
+    },
+    "sds-color-brand-900": {
+      "originalValue": "#1e1e1e",
+      "currentValue": "#cc0000",
+      "isModified": true,
+      "type": "color",
+      "collection": "Primitives",
+      "isPrimitive": true
+    },
+    "sds-color-background-brand-default": {
+      "originalValue": "var(--sds-color-brand-800)",
+      "currentValue": "var(--sds-color-brand-800)",
+      "isModified": false,
+      "type": "color",
+      "collection": "Background",
+      "isPrimitive": false
+    },
+    "sds-color-background-brand-hover": {
+      "originalValue": "var(--sds-color-brand-900)",
+      "currentValue": "var(--sds-color-brand-900)",
+      "isModified": false,
+      "type": "color",
+      "collection": "Background",
+      "isPrimitive": false
+    },
+    "sds-size-space-400": {
+      "originalValue": "1rem",
+      "currentValue": "1.5rem",
+      "isModified": true,
+      "type": "size",
+      "collection": "Space",
+      "isPrimitive": true
+    },
+    "sds-size-space-600": {
+      "originalValue": "1.5rem",
+      "currentValue": "1.5rem",
+      "isModified": false,
+      "type": "size",
+      "collection": "Space",
+      "isPrimitive": true
+    },
+    "sds-size-radius-200": {
+      "originalValue": "0.5rem",
+      "currentValue": "0.5rem",
+      "isModified": false,
+      "type": "size",
+      "collection": "Radius",
+      "isPrimitive": true
+    },
+    "sds-typography-family-sans": {
+      "originalValue": "\"inter\", sans-serif",
+      "currentValue": "\"inter\", sans-serif",
+      "isModified": false,
+      "type": "typography",
+      "collection": "Font Families",
+      "isPrimitive": true
+    },
+    "sds-typography-weight-medium": {
+      "originalValue": "500",
+      "currentValue": "500",
+      "isModified": false,
+      "type": "typography",
+      "collection": "Font Weights",
+      "isPrimitive": true
+    },
+    "sds-typography-scale-04": {
+      "originalValue": "1.25rem",
+      "currentValue": "1.25rem",
+      "isModified": false,
+      "type": "typography",
+      "collection": "Font Scales",
+      "isPrimitive": true
+    },
+    "sds-color-text-brand-default": {
+      "originalValue": "var(--sds-color-brand-800)",
+      "currentValue": "var(--sds-color-brand-800)",
+      "isModified": false,
+      "type": "color",
+      "collection": "Text",
+      "isPrimitive": false
+    },
+    "sds-color-border-brand-default": {
+      "originalValue": "var(--sds-color-brand-800)",
+      "currentValue": "var(--sds-color-brand-800)",
+      "isModified": false,
+      "type": "color",
+      "collection": "Border",
+      "isPrimitive": false
+    },
+    "sds-color-icon-brand-default": {
+      "originalValue": "var(--sds-color-brand-800)",
+      "currentValue": "var(--sds-color-brand-800)",
+      "isModified": false,
+      "type": "color",
+      "collection": "Icon",
+      "isPrimitive": false
+    },
+    "sds-font-heading": {
+      "originalValue": "normal var(--sds-typography-heading-font-weight) var(--sds-typography-heading-size-base) var(--sds-typography-heading-font-family)",
+      "currentValue": "normal var(--sds-typography-heading-font-weight) var(--sds-typography-heading-size-base) var(--sds-typography-heading-font-family)",
+      "isModified": false,
+      "type": "typography",
+      "collection": "Composite Fonts",
+      "isPrimitive": false
+    }
+  }
+} 

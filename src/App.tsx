@@ -637,6 +637,55 @@ function App() {
     URL.revokeObjectURL(url);
   };
 
+  const exportForFigma = () => {
+    if (!parsedTokens) return;
+
+    // Create comprehensive export for Figma plugin
+    const figmaExport = {
+      metadata: {
+        exportType: 'figma-plugin',
+        version: '1.0',
+        source: 'Simple Design System Themer',
+        exportedAt: new Date().toISOString(),
+        totalTokens: Object.values(parsedTokens).reduce((sum, category) => sum + category.tokens.length, 0),
+        modifiedTokens: Object.keys(tokenUpdates).length
+      },
+      tokens: {} as Record<string, {
+        originalValue: string;
+        currentValue: string;
+        isModified: boolean;
+        type: string;
+        collection: string;
+        isPrimitive: boolean;
+      }>
+    };
+
+    // Process all tokens, including modifications
+    Object.values(parsedTokens).forEach(category => {
+      category.tokens.forEach((token: DesignToken) => {
+        const currentValue = tokenUpdates[token.name] || token.value;
+        const isModified = token.name in tokenUpdates;
+        
+        figmaExport.tokens[token.name] = {
+          originalValue: token.value,
+          currentValue: currentValue,
+          isModified: isModified,
+          type: token.type,
+          collection: token.collection || 'other',
+          isPrimitive: token.isPrimitive
+        };
+      });
+    });
+
+    const blob = new Blob([JSON.stringify(figmaExport, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sds-tokens-for-figma.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   if (!parsedTokens) {
     return (
       <div className="app-loading">
@@ -669,6 +718,9 @@ function App() {
             </button>
             <button onClick={exportJSON} className="export-btn">
               Export JSON
+            </button>
+            <button onClick={exportForFigma} className="export-btn">
+              Export for Figma
             </button>
           </div>
         </div>

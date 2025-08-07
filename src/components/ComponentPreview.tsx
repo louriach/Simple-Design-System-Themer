@@ -120,8 +120,8 @@ export const ComponentPreview: React.FC<ComponentPreviewProps> = ({
 
             {/* Overview Tab */}
             <TabPanel id="overview">
-              <div className="component-showcase">
-                
+        <div className="component-showcase">
+          
                 <Section padding="1600" variant="neutral">
                   <Hero flexProps={{ direction: "column", gap: "800", alignSecondary: "center" }}>
                     <div style={{ textAlign: 'center', maxWidth: '600px' }}>
@@ -259,8 +259,8 @@ export const ComponentPreview: React.FC<ComponentPreviewProps> = ({
                           <Text>Selection Controls</Text>
                           <Select>
                             <option>Choose an option</option>
-                            <option>Option 1</option>
-                            <option>Option 2</option>
+                      <option>Option 1</option>
+                      <option>Option 2</option>
                             <option>Option 3</option>
                           </Select>
                         </Flex>
@@ -473,11 +473,11 @@ export const ComponentPreview: React.FC<ComponentPreviewProps> = ({
                     </Flex>
                   </Flex>
                 </Section>
-              </div>
+        </div>
             </TabPanel>
           </Tabs>
         </Section>
       </div>
     </div>
   );
-}; 
+};

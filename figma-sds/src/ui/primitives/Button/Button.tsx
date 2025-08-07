@@ -67,11 +67,12 @@ export const ButtonDanger = React.forwardRef(function Button(
     `button-variant-${variant}`,
   );
 
-  const { style, ...sharedProps } = props;
-
   return isAnchorProps(props) ? (
     <RACLink
-      {...sharedProps}
+      href={props.href}
+      target={props.target}
+      rel={props.rel}
+      download={props.download}
       className={classNames}
       ref={ref as React.ForwardedRef<HTMLAnchorElement>}
     >
@@ -79,7 +80,9 @@ export const ButtonDanger = React.forwardRef(function Button(
     </RACLink>
   ) : (
     <RACButton
-      {...sharedProps}
+      type={props.type}
+      isDisabled={props.isDisabled}
+      onPress={props.onPress}
       className={classNames}
       ref={ref as React.ForwardedRef<HTMLButtonElement>}
     >

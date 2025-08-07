@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>SDS Token Importer</title>
+    <style>
+        body {
+            font-family: Inter, sans-serif;
+            font-size: 12px;
+            margin: 0;
+            padding: 16px;
+            background: #f5f5f5;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            margin: 0 0 16px 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .description {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        
+        .upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 24px;
+            text-align: center;
+            margin-bottom: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .upload-area:hover {
+            border-color: #007acc;
+            background: #f8fbff;
+        }
+        
+        .upload-area.dragover {
+            border-color: #007acc;
+            background: #f0f8ff;
+        }
+        
+        .upload-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .upload-text {
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .file-info {
+            background: #f0f8ff;
+            border: 1px solid #cce7ff;
+            border-radius: 4px;
+            padding: 12px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        
+        .file-name {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        
+        .file-stats {
+            color: #666;
+            font-size: 11px;
+        }
+        
+        .button {
+            background: #007acc;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 16px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            width: 100%;
+            margin-bottom: 8px;
+        }
+        
+        .button:hover {
+            background: #0066aa;
+        }
+        
+        .button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .button-secondary {
+            background: #f5f5f5;
+            color: #666;
+            border: 1px solid #ddd;
+        }
+        
+        .button-secondary:hover {
+            background: #eee;
+        }
+        
+        .progress {
+            display: none;
+            margin-bottom: 16px;
+        }
+        
+        .progress-bar {
+            background: #f0f0f0;
+            border-radius: 4px;
+            height: 8px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        
+        .progress-fill {
+            background: #007acc;
+            height: 100%;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+        
+        .progress-text {
+            color: #666;
+            font-size: 11px;
+        }
+        
+        .results {
+            display: none;
+            margin-top: 16px;
+        }
+        
+        .results-summary {
+            background: #f0f8ff;
+            border: 1px solid #cce7ff;
+            border-radius: 4px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .results-list {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 4px;
+        }
+        
+        .result-item {
+            padding: 8px 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 11px;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-success {
+            color: #22c55e;
+        }
+        
+        .result-error {
+            color: #ef4444;
+        }
+        
+        .error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            border-radius: 4px;
+            padding: 12px;
+            margin-bottom: 16px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>SDS Token Importer</h1>
+        <div class="description">
+            Import design tokens exported from the Simple Design System Themer. This will update your local Figma variables and styles to match your customized token values.
+        </div>
+        
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📁</div>
+            <div class="upload-text">Drop your token file here or click to browse</div>
+            <div style="font-size: 11px; color: #999;">Accepts JSON files exported from SDS Themer</div>
+        </div>
+        
+        <input type="file" id="fileInput" class="file-input" accept=".json">
+        
+        <div class="file-info" id="fileInfo">
+            <div class="file-name" id="fileName"></div>
+            <div class="file-stats" id="fileStats"></div>
+        </div>
+        
+        <div class="error" id="error"></div>
+        
+        <div class="progress" id="progress">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">Processing tokens...</div>
+        </div>
+        
+        <button class="button" id="importButton" disabled>Import Tokens</button>
+        <button class="button button-secondary" id="closeButton">Close</button>
+        
+        <div class="results" id="results">
+            <div class="results-summary" id="resultsSummary"></div>
+            <div class="results-list" id="resultsList"></div>
+        </div>
+    </div>
+
+    <script>
+        let tokenData = null;
+        
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileStats = document.getElementById('fileStats');
+        const importButton = document.getElementById('importButton');
+        const closeButton = document.getElementById('closeButton');
+        const progress = document.getElementById('progress');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const results = document.getElementById('results');
+        const resultsSummary = document.getElementById('resultsSummary');
+        const resultsList = document.getElementById('resultsList');
+        const error = document.getElementById('error');
+        
+        // Handle file upload
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+        
+        function handleFile(file) {
+            if (!file.name.endsWith('.json')) {
+                showError('Please select a JSON file exported from SDS Themer.');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    // Validate the file format
+                    if (!data.metadata || data.metadata.exportType !== 'figma-plugin') {
+                        showError('Invalid file format. Please export a file specifically for Figma from the SDS Themer.');
+                        return;
+                    }
+                    
+                    if (!data.tokens) {
+                        showError('No token data found in the file.');
+                        return;
+                    }
+                    
+                    tokenData = data;
+                    showFileInfo(file, data);
+                    hideError();
+                    
+                } catch (err) {
+                    showError('Invalid JSON file. Please check the file format.');
+                }
+            };
+            reader.readAsText(file);
+        }
+        
+        function showFileInfo(file, data) {
+            fileName.textContent = file.name;
+            fileStats.textContent = `${data.metadata.totalTokens} total tokens, ${data.metadata.modifiedTokens} modified`;
+            fileInfo.style.display = 'block';
+            importButton.disabled = false;
+        }
+        
+        function showError(message) {
+            error.textContent = message;
+            error.style.display = 'block';
+        }
+        
+        function hideError() {
+            error.style.display = 'none';
+        }
+        
+        function showProgress() {
+            progress.style.display = 'block';
+            results.style.display = 'none';
+            importButton.disabled = true;
+        }
+        
+        function updateProgress(percent, message) {
+            progressFill.style.width = percent + '%';
+            progressText.textContent = message;
+        }
+        
+        function showResults(data) {
+            progress.style.display = 'none';
+            results.style.display = 'block';
+            importButton.disabled = false;
+            
+            resultsSummary.textContent = data.message;
+            
+            resultsList.innerHTML = '';
+            data.results.forEach(result => {
+                const item = document.createElement('div');
+                item.className = `result-item ${result.success ? 'result-success' : 'result-error'}`;
+                item.textContent = `${result.tokenName}: ${result.message}`;
+                resultsList.appendChild(item);
+            });
+        }
+        
+        // Button event listeners
+        importButton.addEventListener('click', () => {
+            if (tokenData) {
+                showProgress();
+                parent.postMessage({
+                    pluginMessage: {
+                        type: 'import-tokens',
+                        data: tokenData
+                    }
+                }, '*');
+            }
+        });
+        
+        closeButton.addEventListener('click', () => {
+            parent.postMessage({
+                pluginMessage: {
+                    type: 'close'
+                }
+            }, '*');
+        });
+        
+        // Listen for messages from the plugin
+        window.onmessage = (event) => {
+            const message = event.data.pluginMessage;
+            
+            switch (message.type) {
+                case 'progress':
+                    updateProgress(message.progress, message.message);
+                    break;
+                case 'complete':
+                    showResults(message);
+                    break;
+                case 'error':
+                    showError(message.message);
+                    progress.style.display = 'none';
+                    importButton.disabled = false;
+                    break;
+            }
+        };
+    </script>
+</body>
+</html> 
