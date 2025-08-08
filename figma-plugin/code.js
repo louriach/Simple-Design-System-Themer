@@ -75,258 +75,353 @@ function mapToSDSCollection(tokenName, tokenData) {
   return 'Color';
 }
 
-// Function to find existing variables (DO NOT CREATE NEW ONES)
+// Complete SDS Variable Mapping - Direct CSS to Figma Variable lookup
+// Since SDS token structure is stable, we can use this comprehensive mapping
+const SDS_VARIABLE_MAPPING = {
+  // Background Colors (Corrected single-prefix format - primary)
+  "sds-color-background-default-default": { figmaId: "VariableID:3919:36423" },
+  "sds-color-background-default-secondary": { figmaId: "VariableID:3919:36424" },
+  "sds-color-background-default-tertiary": { figmaId: "VariableID:3919:36425" },
+  "sds-color-background-default-default-hover": { figmaId: "VariableID:3919:36426" },
+  "sds-color-background-brand-default": { figmaId: "VariableID:3919:36428" },
+  "sds-color-background-brand-secondary": { figmaId: "VariableID:3919:36430" },
+  "sds-color-background-brand-hover": { figmaId: "VariableID:3919:36431" },
+  "sds-color-background-positive-default": { figmaId: "VariableID:3919:36433" },
+  "sds-color-background-positive-secondary": { figmaId: "VariableID:3919:36435" },
+  "sds-color-background-positive-hover": { figmaId: "VariableID:3919:36436" },
+  "sds-color-background-warning-default": { figmaId: "VariableID:3919:36438" },
+  "sds-color-background-warning-secondary": { figmaId: "VariableID:3919:36440" },
+  "sds-color-background-warning-hover": { figmaId: "VariableID:3919:36441" },
+  "sds-color-background-danger-default": { figmaId: "VariableID:3919:36443" },
+  "sds-color-background-danger-secondary": { figmaId: "VariableID:3919:36445" },
+  "sds-color-background-danger-hover": { figmaId: "VariableID:3919:36446" },
+  "sds-color-background-disabled-default": { figmaId: "VariableID:3919:36448" },
+  
+  // Background Colors (Legacy double-prefix format - fallback compatibility)
+  "sds-color-background-background-default-default": { figmaId: "VariableID:3919:36423" },
+  "sds-color-background-background-default-secondary": { figmaId: "VariableID:3919:36424" },
+  "sds-color-background-background-default-tertiary": { figmaId: "VariableID:3919:36425" },
+  "sds-color-background-background-default-default-hover": { figmaId: "VariableID:3919:36426" },
+  "sds-color-background-background-brand-default": { figmaId: "VariableID:3919:36428" },
+  "sds-color-background-background-brand-secondary": { figmaId: "VariableID:3919:36430" },
+  "sds-color-background-background-brand-hover": { figmaId: "VariableID:3919:36431" },
+  "sds-color-background-background-positive-default": { figmaId: "VariableID:3919:36433" },
+  "sds-color-background-background-positive-secondary": { figmaId: "VariableID:3919:36435" },
+  "sds-color-background-background-positive-hover": { figmaId: "VariableID:3919:36436" },
+  "sds-color-background-background-warning-default": { figmaId: "VariableID:3919:36438" },
+  "sds-color-background-background-warning-secondary": { figmaId: "VariableID:3919:36440" },
+  "sds-color-background-background-warning-hover": { figmaId: "VariableID:3919:36441" },
+  "sds-color-background-background-danger-default": { figmaId: "VariableID:3919:36443" },
+  "sds-color-background-background-danger-secondary": { figmaId: "VariableID:3919:36445" },
+  "sds-color-background-background-danger-hover": { figmaId: "VariableID:3919:36446" },
+  "sds-color-background-background-disabled-default": { figmaId: "VariableID:3919:36448" },
+  
+  // Text Colors (Corrected single-prefix format - primary)
+  "sds-color-text-default-default": { figmaId: "VariableID:3919:36450" },
+  "sds-color-text-default-secondary": { figmaId: "VariableID:3919:36451" },
+  "sds-color-text-default-tertiary": { figmaId: "VariableID:3919:36452" },
+  "sds-color-text-brand-default": { figmaId: "VariableID:3919:36456" },
+  "sds-color-text-brand-secondary": { figmaId: "VariableID:3919:36457" },
+  "sds-color-text-brand-tertiary": { figmaId: "VariableID:3919:36458" },
+  "sds-color-text-brand-on-brand": { figmaId: "VariableID:3919:36459" },
+  "sds-color-text-brand-on-brand-secondary": { figmaId: "VariableID:3919:36461" },
+  "sds-color-text-positive-default": { figmaId: "VariableID:3919:36462" },
+  "sds-color-text-positive-secondary": { figmaId: "VariableID:3919:36463" },
+  "sds-color-text-positive-tertiary": { figmaId: "VariableID:3919:36464" },
+  "sds-color-text-positive-on-positive": { figmaId: "VariableID:3919:36465" },
+  "sds-color-text-positive-on-positive-secondary": { figmaId: "VariableID:3919:36467" },
+  "sds-color-text-warning-default": { figmaId: "VariableID:3919:36468" },
+  "sds-color-text-warning-secondary": { figmaId: "VariableID:3919:36469" },
+  "sds-color-text-warning-tertiary": { figmaId: "VariableID:3919:36470" },
+  "sds-color-text-warning-on-warning": { figmaId: "VariableID:3919:36471" },
+  "sds-color-text-warning-on-warning-secondary": { figmaId: "VariableID:3919:36473" },
+  "sds-color-text-danger-default": { figmaId: "VariableID:3919:36474" },
+  "sds-color-text-danger-secondary": { figmaId: "VariableID:3919:36475" },
+  "sds-color-text-danger-tertiary": { figmaId: "VariableID:3919:36476" },
+  "sds-color-text-danger-on-danger": { figmaId: "VariableID:3919:36477" },
+  "sds-color-text-danger-on-danger-secondary": { figmaId: "VariableID:3919:36479" },
+  "sds-color-text-disabled-default": { figmaId: "VariableID:3919:36480" },
+  "sds-color-text-disabled-on-disabled": { figmaId: "VariableID:3919:36481" },
+  "sds-color-text-neutral-default": { figmaId: "VariableID:106:12473" },
+  "sds-color-text-neutral-secondary": { figmaId: "VariableID:106:12474" },
+  "sds-color-text-neutral-tertiary": { figmaId: "VariableID:106:12475" },
+  "sds-color-text-neutral-on-neutral": { figmaId: "VariableID:106:12476" },
+  "sds-color-text-neutral-on-neutral-secondary": { figmaId: "VariableID:106:12477" },
+  "sds-color-text-neutral-on-neutral-tertiary": { figmaId: "VariableID:106:12478" },
+  
+  // Text Colors (Legacy double-prefix format - fallback compatibility)
+  "sds-color-text-text-default-default": { figmaId: "VariableID:3919:36450" },
+  "sds-color-text-text-default-secondary": { figmaId: "VariableID:3919:36451" },
+  "sds-color-text-text-default-tertiary": { figmaId: "VariableID:3919:36452" },
+  "sds-color-text-text-brand-default": { figmaId: "VariableID:3919:36456" },
+  "sds-color-text-text-brand-secondary": { figmaId: "VariableID:3919:36457" },
+  "sds-color-text-text-brand-tertiary": { figmaId: "VariableID:3919:36458" },
+  "sds-color-text-text-brand-on-brand": { figmaId: "VariableID:3919:36459" },
+  "sds-color-text-text-brand-on-brand-secondary": { figmaId: "VariableID:3919:36461" },
+  "sds-color-text-text-positive-default": { figmaId: "VariableID:3919:36462" },
+  "sds-color-text-text-positive-secondary": { figmaId: "VariableID:3919:36463" },
+  "sds-color-text-text-positive-tertiary": { figmaId: "VariableID:3919:36464" },
+  "sds-color-text-text-positive-on-positive": { figmaId: "VariableID:3919:36465" },
+  "sds-color-text-text-positive-on-positive-secondary": { figmaId: "VariableID:3919:36467" },
+  "sds-color-text-text-warning-default": { figmaId: "VariableID:3919:36468" },
+  "sds-color-text-text-warning-secondary": { figmaId: "VariableID:3919:36469" },
+  "sds-color-text-text-warning-tertiary": { figmaId: "VariableID:3919:36470" },
+  "sds-color-text-text-warning-on-warning": { figmaId: "VariableID:3919:36471" },
+  "sds-color-text-text-warning-on-warning-secondary": { figmaId: "VariableID:3919:36473" },
+  "sds-color-text-text-danger-default": { figmaId: "VariableID:3919:36474" },
+  "sds-color-text-text-danger-secondary": { figmaId: "VariableID:3919:36475" },
+  "sds-color-text-text-danger-tertiary": { figmaId: "VariableID:3919:36476" },
+  "sds-color-text-text-danger-on-danger": { figmaId: "VariableID:3919:36477" },
+  "sds-color-text-text-danger-on-danger-secondary": { figmaId: "VariableID:3919:36479" },
+  "sds-color-text-text-disabled-default": { figmaId: "VariableID:3919:36480" },
+  "sds-color-text-text-disabled-on-disabled": { figmaId: "VariableID:3919:36481" },
+  "sds-color-text-text-neutral-default": { figmaId: "VariableID:106:12473" },
+  "sds-color-text-text-neutral-secondary": { figmaId: "VariableID:106:12474" },
+  "sds-color-text-text-neutral-tertiary": { figmaId: "VariableID:106:12475" },
+  "sds-color-text-text-neutral-on-neutral": { figmaId: "VariableID:106:12476" },
+  "sds-color-text-text-neutral-on-neutral-secondary": { figmaId: "VariableID:106:12477" },
+  "sds-color-text-text-neutral-on-neutral-tertiary": { figmaId: "VariableID:106:12478" },
+  
+  // Icon Colors (Corrected single-prefix format - primary)
+  "sds-color-icon-default-default": { figmaId: "VariableID:3919:36482" },
+  "sds-color-icon-default-secondary": { figmaId: "VariableID:3919:36483" },
+  "sds-color-icon-default-tertiary": { figmaId: "VariableID:3919:36484" },
+  "sds-color-icon-brand-default": { figmaId: "VariableID:3919:36488" },
+  "sds-color-icon-brand-secondary": { figmaId: "VariableID:3919:36489" },
+  "sds-color-icon-brand-tertiary": { figmaId: "VariableID:3919:36490" },
+  "sds-color-icon-brand-on-brand": { figmaId: "VariableID:3919:36491" },
+  "sds-color-icon-brand-on-brand-secondary": { figmaId: "VariableID:3919:36493" },
+  "sds-color-icon-neutral-default": { figmaId: "VariableID:106:12479" },
+  "sds-color-icon-neutral-secondary": { figmaId: "VariableID:106:12480" },
+  "sds-color-icon-neutral-tertiary": { figmaId: "VariableID:106:12481" },
+  "sds-color-icon-neutral-on-neutral": { figmaId: "VariableID:106:12482" },
+  "sds-color-icon-neutral-on-neutral-secondary": { figmaId: "VariableID:106:12483" },
+  "sds-color-icon-neutral-on-neutral-tertiary": { figmaId: "VariableID:106:12484" },
+  
+  // Icon Colors (Legacy double-prefix format - fallback compatibility)
+  "sds-color-icon-icon-default-default": { figmaId: "VariableID:3919:36482" },
+  "sds-color-icon-icon-default-secondary": { figmaId: "VariableID:3919:36483" },
+  "sds-color-icon-icon-default-tertiary": { figmaId: "VariableID:3919:36484" },
+  "sds-color-icon-icon-brand-default": { figmaId: "VariableID:3919:36488" },
+  "sds-color-icon-icon-brand-secondary": { figmaId: "VariableID:3919:36489" },
+  "sds-color-icon-icon-brand-tertiary": { figmaId: "VariableID:3919:36490" },
+  "sds-color-icon-icon-brand-on-brand": { figmaId: "VariableID:3919:36491" },
+  "sds-color-icon-icon-brand-on-brand-secondary": { figmaId: "VariableID:3919:36493" },
+  "sds-color-icon-icon-neutral-default": { figmaId: "VariableID:106:12479" },
+  "sds-color-icon-icon-neutral-secondary": { figmaId: "VariableID:106:12480" },
+  "sds-color-icon-icon-neutral-tertiary": { figmaId: "VariableID:106:12481" },
+  "sds-color-icon-icon-neutral-on-neutral": { figmaId: "VariableID:106:12482" },
+  "sds-color-icon-icon-neutral-on-neutral-secondary": { figmaId: "VariableID:106:12483" },
+  "sds-color-icon-icon-neutral-on-neutral-tertiary": { figmaId: "VariableID:106:12484" },
+  
+  // Border Colors (Corrected single-prefix format - primary)
+  "sds-color-border-default-default": { figmaId: "VariableID:3919:36514" },
+  "sds-color-border-default-secondary": { figmaId: "VariableID:3919:36515" },
+  "sds-color-border-brand-default": { figmaId: "VariableID:3919:36516" },
+  "sds-color-border-brand-secondary": { figmaId: "VariableID:3919:36517" },
+  "sds-color-border-neutral-default": { figmaId: "VariableID:106:12485" },
+  "sds-color-border-neutral-secondary": { figmaId: "VariableID:106:12486" },
+  
+  // Border Colors (Legacy double-prefix format - fallback compatibility)
+  "sds-color-border-border-default-default": { figmaId: "VariableID:3919:36514" },
+  "sds-color-border-border-default-secondary": { figmaId: "VariableID:3919:36515" },
+  "sds-color-border-border-brand-default": { figmaId: "VariableID:3919:36516" },
+  "sds-color-border-border-brand-secondary": { figmaId: "VariableID:3919:36517" },
+  "sds-color-border-border-neutral-default": { figmaId: "VariableID:106:12485" },
+  "sds-color-border-border-neutral-secondary": { figmaId: "VariableID:106:12486" },
+  
+  // Color Primitives
+  "sds-color-slate-100": { figmaId: "VariableID:3919:36534" },
+  "sds-color-slate-200": { figmaId: "VariableID:3919:36535" },
+  "sds-color-slate-300": { figmaId: "VariableID:3919:36536" },
+  "sds-color-slate-400": { figmaId: "VariableID:3919:36537" },
+  "sds-color-slate-500": { figmaId: "VariableID:3919:36538" },
+  "sds-color-slate-600": { figmaId: "VariableID:3919:36539" },
+  "sds-color-slate-700": { figmaId: "VariableID:3919:36540" },
+  "sds-color-slate-800": { figmaId: "VariableID:3919:36541" },
+  "sds-color-slate-900": { figmaId: "VariableID:3919:36542" },
+  "sds-color-slate-1000": { figmaId: "VariableID:3919:36543" },
+  "sds-color-brand-100": { figmaId: "VariableID:3919:36614" },
+  "sds-color-brand-200": { figmaId: "VariableID:3919:36615" },
+  "sds-color-brand-300": { figmaId: "VariableID:3919:36616" },
+  "sds-color-brand-400": { figmaId: "VariableID:3919:36617" },
+  "sds-color-brand-500": { figmaId: "VariableID:3919:36618" },
+  "sds-color-brand-600": { figmaId: "VariableID:3919:36619" },
+  "sds-color-brand-700": { figmaId: "VariableID:3919:36620" },
+  "sds-color-brand-800": { figmaId: "VariableID:3919:36621" },
+  "sds-color-brand-900": { figmaId: "VariableID:3919:36622" },
+  "sds-color-brand-1000": { figmaId: "VariableID:3919:36623" },
+  
+  // Additional Color Primitives from the complete mapping
+  "sds-color-white-100": { figmaId: "VariableID:3919:36544" },
+  "sds-color-white-200": { figmaId: "VariableID:3919:36545" },
+  "sds-color-white-300": { figmaId: "VariableID:3919:36546" },
+  "sds-color-white-400": { figmaId: "VariableID:3919:36547" },
+  "sds-color-white-500": { figmaId: "VariableID:3919:36548" },
+  "sds-color-white-600": { figmaId: "VariableID:3919:36549" },
+  "sds-color-white-700": { figmaId: "VariableID:3919:36550" },
+  "sds-color-white-800": { figmaId: "VariableID:3919:36551" },
+  "sds-color-white-900": { figmaId: "VariableID:3919:36552" },
+  "sds-color-white-1000": { figmaId: "VariableID:3919:36553" },
+  
+  "sds-color-red-100": { figmaId: "VariableID:3919:36624" },
+  "sds-color-red-200": { figmaId: "VariableID:3919:36625" },
+  "sds-color-red-300": { figmaId: "VariableID:3919:36626" },
+  "sds-color-red-400": { figmaId: "VariableID:3919:36627" },
+  "sds-color-red-500": { figmaId: "VariableID:3919:36628" },
+  "sds-color-red-600": { figmaId: "VariableID:3919:36629" },
+  "sds-color-red-700": { figmaId: "VariableID:3919:36630" },
+  "sds-color-red-800": { figmaId: "VariableID:3919:36631" },
+  "sds-color-red-900": { figmaId: "VariableID:3919:36632" },
+  "sds-color-red-1000": { figmaId: "VariableID:3919:36633" },
+  
+  "sds-color-yellow-100": { figmaId: "VariableID:3919:36644" },
+  "sds-color-yellow-200": { figmaId: "VariableID:3919:36645" },
+  "sds-color-yellow-300": { figmaId: "VariableID:3919:36646" },
+  "sds-color-yellow-400": { figmaId: "VariableID:3919:36647" },
+  "sds-color-yellow-500": { figmaId: "VariableID:3919:36648" },
+  "sds-color-yellow-600": { figmaId: "VariableID:3919:36649" },
+  "sds-color-yellow-700": { figmaId: "VariableID:3919:36650" },
+  "sds-color-yellow-800": { figmaId: "VariableID:3919:36651" },
+  "sds-color-yellow-900": { figmaId: "VariableID:3919:36652" },
+  "sds-color-yellow-1000": { figmaId: "VariableID:3919:36653" },
+  
+  "sds-color-green-100": { figmaId: "VariableID:3919:36654" },
+  "sds-color-green-200": { figmaId: "VariableID:3919:36655" },
+  "sds-color-green-300": { figmaId: "VariableID:3919:36656" },
+  "sds-color-green-400": { figmaId: "VariableID:3919:36657" },
+  "sds-color-green-500": { figmaId: "VariableID:3919:36658" },
+  "sds-color-green-600": { figmaId: "VariableID:3919:36659" },
+  "sds-color-green-700": { figmaId: "VariableID:3919:36660" },
+  "sds-color-green-800": { figmaId: "VariableID:3919:36661" },
+  "sds-color-green-900": { figmaId: "VariableID:3919:36662" },
+  "sds-color-green-1000": { figmaId: "VariableID:3919:36663" },
+  
+  "sds-color-pink-100": { figmaId: "VariableID:280:16481" },
+  "sds-color-pink-200": { figmaId: "VariableID:280:16482" },
+  "sds-color-pink-300": { figmaId: "VariableID:280:16483" },
+  "sds-color-pink-400": { figmaId: "VariableID:280:16486" },
+  "sds-color-pink-500": { figmaId: "VariableID:280:16490" },
+  "sds-color-pink-600": { figmaId: "VariableID:280:16491" },
+  "sds-color-pink-700": { figmaId: "VariableID:280:16493" },
+  "sds-color-pink-800": { figmaId: "VariableID:280:16494" },
+  "sds-color-pink-900": { figmaId: "VariableID:280:16497" },
+  "sds-color-pink-1000": { figmaId: "VariableID:280:16498" },
+  
+  "sds-color-black-100": { figmaId: "VariableID:9:11234" },
+  "sds-color-black-200": { figmaId: "VariableID:9:11235" },
+  "sds-color-black-300": { figmaId: "VariableID:9:11236" },
+  "sds-color-black-400": { figmaId: "VariableID:9:11237" },
+  "sds-color-black-500": { figmaId: "VariableID:9:11238" },
+  "sds-color-black-600": { figmaId: "VariableID:9:11239" },
+  "sds-color-black-700": { figmaId: "VariableID:9:11240" },
+  "sds-color-black-800": { figmaId: "VariableID:9:11241" },
+  "sds-color-black-900": { figmaId: "VariableID:9:11242" },
+  "sds-color-black-1000": { figmaId: "VariableID:9:11243" },
+  
+  "sds-color-gray-100": { figmaId: "VariableID:611:26724" },
+  "sds-color-gray-200": { figmaId: "VariableID:611:26725" },
+  "sds-color-gray-300": { figmaId: "VariableID:611:26726" },
+  "sds-color-gray-400": { figmaId: "VariableID:611:26727" },
+  "sds-color-gray-500": { figmaId: "VariableID:611:26728" },
+  "sds-color-gray-600": { figmaId: "VariableID:611:26729" },
+  "sds-color-gray-700": { figmaId: "VariableID:611:26730" },
+  "sds-color-gray-800": { figmaId: "VariableID:611:26731" },
+  "sds-color-gray-900": { figmaId: "VariableID:611:26732" },
+  "sds-color-gray-1000": { figmaId: "VariableID:611:26733" },
+  
+  "sds-color-brand-b-100": { figmaId: "VariableID:4245:2" },
+  "sds-color-brand-b-200": { figmaId: "VariableID:4245:3" },
+  "sds-color-brand-b-300": { figmaId: "VariableID:4245:4" },
+  "sds-color-brand-b-400": { figmaId: "VariableID:4245:5" },
+  "sds-color-brand-b-500": { figmaId: "VariableID:4245:6" },
+  "sds-color-brand-b-600": { figmaId: "VariableID:4245:7" },
+  "sds-color-brand-b-700": { figmaId: "VariableID:4245:8" },
+  "sds-color-brand-b-800": { figmaId: "VariableID:4245:9" },
+  "sds-color-brand-b-900": { figmaId: "VariableID:4245:10" },
+  "sds-color-brand-b-1000": { figmaId: "VariableID:4245:11" },
+  
+
+  
+  // Typography
+  "sds-typography-weight-thin": { figmaId: "VariableID:9:11180" },
+  "sds-typography-weight-extra-light": { figmaId: "VariableID:9:11181" },
+  "sds-typography-weight-light": { figmaId: "VariableID:9:11182" },
+  "sds-typography-weight-regular": { figmaId: "VariableID:9:11183" },
+  "sds-typography-weight-medium": { figmaId: "VariableID:9:11184" },
+  "sds-typography-weight-semibold": { figmaId: "VariableID:9:11185" },
+  "sds-typography-weight-bold": { figmaId: "VariableID:9:11186" },
+  "sds-typography-scale-10": { figmaId: "VariableID:9:11189" },
+  "sds-typography-scale-09": { figmaId: "VariableID:9:11190" },
+  "sds-typography-scale-08": { figmaId: "VariableID:9:11191" },
+  "sds-typography-scale-07": { figmaId: "VariableID:9:11192" },
+  "sds-typography-scale-06": { figmaId: "VariableID:9:11193" },
+  "sds-typography-scale-05": { figmaId: "VariableID:9:11194" },
+  "sds-typography-scale-04": { figmaId: "VariableID:9:11195" },
+  "sds-typography-scale-03": { figmaId: "VariableID:9:11196" },
+  "sds-typography-scale-02": { figmaId: "VariableID:9:11197" },
+  "sds-typography-scale-01": { figmaId: "VariableID:9:11198" },
+  "sds-typography-family-sans": { figmaId: "VariableID:9:11199" },
+  "sds-typography-family-serif": { figmaId: "VariableID:9:11200" },
+  "sds-typography-family-mono": { figmaId: "VariableID:9:11201" },
+  
+  // Sizes
+  "sds-size-space-100": { figmaId: "VariableID:9:11258" },
+  "sds-size-space-200": { figmaId: "VariableID:9:11259" },
+  "sds-size-space-300": { figmaId: "VariableID:9:11260" },
+  "sds-size-space-400": { figmaId: "VariableID:9:11261" },
+  "sds-size-space-600": { figmaId: "VariableID:9:11262" },
+  "sds-size-radius-100": { figmaId: "VariableID:9:11274" },
+  "sds-size-radius-200": { figmaId: "VariableID:9:11275" },
+  "sds-size-radius-400": { figmaId: "VariableID:9:11277" }
+};
+
+// Simplified SDS variable lookup - uses direct mapping only
 async function findOrCreateVariable(tokenName, type, collection) {
-  const collections = await figma.variables.getLocalVariableCollectionsAsync();
-  const variables = await figma.variables.getLocalVariablesAsync();
-  const possibleNames = generatePossibleFigmaNames(tokenName);
+  console.log('🔍 SDS Variable Lookup:', tokenName);
   
-  console.log('🔍 SEARCHING FOR EXISTING VARIABLE');
-  console.log('Token name:', tokenName);
-  console.log('Trying', possibleNames.length, 'possible names:', possibleNames);
-  console.log('Expected collection:', collection);
-  console.log('Total variables in Figma:', variables.length);
-  
-  // Strategy 1: Try each possible name for exact match
-  for (let i = 0; i < possibleNames.length; i++) {
-    const possibleName = possibleNames[i];
-    let variable = variables.find(function(v) { return v.name === possibleName; });
-    if (variable) {
-      console.log('✅ FOUND - Strategy 1: Exact match for "' + possibleName + '"');
-      console.log('Variable name:', variable.name, 'ID:', variable.id);
-      return variable;
-    }
-  }
-  
-  // Strategy 2: Case-insensitive match for all possible names
-  for (let i = 0; i < possibleNames.length; i++) {
-    const possibleName = possibleNames[i];
-    const expectedLower = possibleName.toLowerCase();
-    let variable = variables.find(function(v) { return v.name.toLowerCase() === expectedLower; });
-    if (variable) {
-      console.log('✅ FOUND - Strategy 2: Case-insensitive match for "' + possibleName + '"');
-      console.log('Variable name:', variable.name, 'ID:', variable.id);
-      return variable;
-    }
-  }
-  
-  // Strategy 3: Look for similar names (partial matches)
-  const partialMatches = variables.filter(function(v) {
-    const varLower = v.name.toLowerCase();
-    const expectedParts = expectedLower.split('/');
+  // Direct mapping lookup
+  if (SDS_VARIABLE_MAPPING[tokenName]) {
+    const mapping = SDS_VARIABLE_MAPPING[tokenName];
+    console.log('✅ Found in SDS mapping');
     
-    // Check if all parts of expected name are in the variable name
-    return expectedParts.every(function(part) {
-      return varLower.includes(part);
-    });
-  });
-  
-  if (partialMatches.length > 0) {
-    console.log('🤔 PARTIAL MATCHES FOUND:');
-    partialMatches.forEach(function(v) {
-      console.log('  - ' + v.name + ' (ID: ' + v.id + ')');
-    });
-    
-    // Use the best partial match (most similar)
-    variable = partialMatches[0];
-    console.log('✅ USING PARTIAL MATCH:', variable.name);
-    return variable;
-  }
-  
-  // Strategy 4: Look in specific collections
-  console.log('🔍 Searching in collections...');
-  const relevantCollections = collections.filter(function(c) {
-    const cNameLower = c.name.toLowerCase();
-    return cNameLower.includes('color') || cNameLower === collection.toLowerCase();
-  });
-  
-  for (const coll of relevantCollections) {
-    console.log('Checking collection: ' + coll.name + ' (ID: ' + coll.id + ')');
-    const collectionVars = variables.filter(function(v) { 
-      return v.variableCollectionId === coll.id; 
-    });
-    console.log('  Variables in this collection: ' + collectionVars.length);
-    
-    // Show first 10 variables in this collection
-    const sampleVars = collectionVars.slice(0, 10);
-    console.log('  Sample variables:', sampleVars.map(function(v) { return v.name; }));
-    
-    // Try exact match for all possible names in this collection
-    for (let j = 0; j < possibleNames.length; j++) {
-      const possibleName = possibleNames[j];
-      variable = collectionVars.find(function(v) { return v.name === possibleName; });
+    try {
+      const variable = await figma.variables.getVariableByIdAsync(mapping.figmaId);
       if (variable) {
-        console.log('✅ FOUND in collection ' + coll.name + ':', variable.name, '(matched: ' + possibleName + ')');
+        console.log('✅ Variable retrieved:', variable.name);
         return variable;
       }
-      
-      // Try case-insensitive for this possible name
-      const possibleLower = possibleName.toLowerCase();
-      variable = collectionVars.find(function(v) { return v.name.toLowerCase() === possibleLower; });
-      if (variable) {
-        console.log('✅ FOUND (case-insensitive) in collection ' + coll.name + ':', variable.name, '(matched: ' + possibleName + ')');
-        return variable;
-      }
+    } catch (error) {
+      console.log('⚠️ Variable ID lookup failed:', error.message);
     }
   }
   
-  // If we get here, the variable truly doesn't exist
-  console.log('❌ VARIABLE NOT FOUND ANYWHERE!');
-  console.log('❌ Token:', tokenName);
-  console.log('❌ Tried these names:', possibleNames);
-  console.log('');
-  console.log('🔍 SHOWING ALL VARIABLES TO HELP DEBUG NAMING:');
+  console.log('❌ Token not found in SDS mapping:', tokenName);
   
-  // Show variables that contain any of the key words
-  const allKeyWords = [];
-  possibleNames.forEach(function(name) {
-    const words = name.split(/[\/\-]/).filter(function(word) { return word.length > 2; });
-    words.forEach(function(word) {
-      if (allKeyWords.indexOf(word) === -1) {
-        allKeyWords.push(word);
-      }
-    });
-  });
-  console.log('Key words from all possible names:', allKeyWords);
-  
-  const potentialMatches = variables.filter(function(v) {
-    const vNameLower = v.name.toLowerCase();
-    return allKeyWords.some(function(word) {
-      return vNameLower.includes(word.toLowerCase());
-    });
-  });
-  
-  console.log('Variables containing any key words (' + potentialMatches.length + ' found):');
-  potentialMatches.slice(0, 20).forEach(function(v) {
-    console.log('  - ' + v.name);
-  });
-  
-  if (potentialMatches.length > 20) {
-    console.log('  ... and ' + (potentialMatches.length - 20) + ' more');
+  // Show available color primitives to help debug
+  if (tokenName.includes('sds-color-') && !tokenName.includes('-text-') && !tokenName.includes('-background-') && !tokenName.includes('-icon-') && !tokenName.includes('-border-')) {
+    const availableColors = Object.keys(SDS_VARIABLE_MAPPING).filter(key => 
+      key.startsWith('sds-color-') && 
+      !key.includes('-text-') && 
+      !key.includes('-background-') && 
+      !key.includes('-icon-') && 
+      !key.includes('-border-')
+    );
+    console.log('📋 Available color primitives in SDS:', availableColors);
   }
   
-  // Also show some random variables to understand the naming pattern
-  console.log('');
-  console.log('📋 SAMPLE OF ALL VARIABLES (to understand naming pattern):');
-  const randomSample = variables.slice(0, 30);
-  randomSample.forEach(function(v) {
-    console.log('  - ' + v.name);
-  });
-  
-  console.log('❌ REFUSING TO CREATE NEW VARIABLE - this would create duplicates');
-  
-  // Return null to indicate failure rather than creating a duplicate
   return null;
 }
 
-// Helper function to debug variable names
-async function debugVariableNames() {
-  const variables = await figma.variables.getLocalVariablesAsync();
-  console.log('=== ALL FIGMA VARIABLES DEBUG ===');
-  console.log('Total variables:', variables.length);
-  
-  const variablesByCollection = {};
-  for (const variable of variables) {
-    const collections = await figma.variables.getLocalVariableCollectionsAsync();
-    const collection = collections.find(function(c) { return c.id === variable.variableCollectionId; });
-    const collectionName = collection ? collection.name : 'Unknown';
-    
-    if (!variablesByCollection[collectionName]) {
-      variablesByCollection[collectionName] = [];
-    }
-    variablesByCollection[collectionName].push(variable.name);
-  }
-  
-  for (const collectionName in variablesByCollection) {
-    console.log('Collection "' + collectionName + '":', variablesByCollection[collectionName].slice(0, 10));
-  }
-  console.log('=== END DEBUG ===');
-}
-
-// Function to generate multiple possible Figma variable names
-function generatePossibleFigmaNames(tokenName) {
-  const baseName = tokenName.replace(/^sds-/, '');
-  const parts = baseName.split('-');
-  
-  // List of compound terms that should keep hyphens
-  const compoundTerms = [
-    'on-neutral', 'on-brand', 'on-positive', 'on-danger', 'on-warning', 'on-disabled',
-    'on-measurement', 'on-overlay'
-  ];
-  
-  const possibleNames = [];
-  
-  // Strategy 1: Full path with color prefix
-  // sds-color-background-brand-default -> color/background/brand/default
-  let fullPath = baseName;
-  compoundTerms.forEach(function(term) {
-    if (fullPath.includes(term)) {
-      fullPath = fullPath.replace(new RegExp(term, 'g'), '__TEMP__' + term + '__TEMP__');
-    }
-  });
-  fullPath = fullPath.replace(/-/g, '/');
-  compoundTerms.forEach(function(term) {
-    fullPath = fullPath.replace('__TEMP__' + term + '__TEMP__', term);
-  });
-  possibleNames.push(fullPath);
-  
-  // Strategy 2: Short SDS style
-  // sds-color-background-brand-default -> bg/brand/default  
-  if (parts[0] === 'color' && parts[1] === 'background') {
-    const shortPath = 'bg/' + parts.slice(2).join('/');
-    possibleNames.push(shortPath);
-  } else if (parts[0] === 'color' && parts[1] === 'text') {
-    const shortPath = 'text/' + parts.slice(2).join('/');
-    possibleNames.push(shortPath);
-  } else if (parts[0] === 'color' && parts[1] === 'border') {
-    const shortPath = 'border/' + parts.slice(2).join('/');
-    possibleNames.push(shortPath);
-  } else if (parts[0] === 'color' && parts[1] === 'icon') {
-    const shortPath = 'icon/' + parts.slice(2).join('/');
-    possibleNames.push(shortPath);
-  }
-  
-  // Strategy 3: Without color prefix  
-  // sds-color-background-brand-default -> background/brand/default
-  if (parts[0] === 'color') {
-    const withoutColor = parts.slice(1).join('/');
-    possibleNames.push(withoutColor);
-  }
-  
-  // Strategy 4: Capital case variations
-  possibleNames.forEach(function(name) {
-    // PascalCase: Bg/Brand/Default
-    const pascalCase = name.split('/').map(function(part) {
-      return part.charAt(0).toUpperCase() + part.slice(1);
-    }).join('/');
-    if (pascalCase !== name) {
-      possibleNames.push(pascalCase);
-    }
-  });
-  
-  // Strategy 5: kebab-case variations
-  possibleNames.forEach(function(name) {
-    const kebabCase = name.replace(/\//g, '-');
-    possibleNames.push(kebabCase);
-  });
-  
-  // Remove duplicates
-  const uniqueNames = Array.from(new Set(possibleNames));
-  
-  console.log('Generated ' + uniqueNames.length + ' possible names for', tokenName + ':', uniqueNames);
-  return uniqueNames;
-}
-
-// Legacy function for backward compatibility
+// Legacy function for backward compatibility (kept for alias lookups)
 function tokenToFigmaVariableName(tokenName) {
-  const possibleNames = generatePossibleFigmaNames(tokenName);
-  return possibleNames[0]; // Return the first (most likely) option
+  // Simple fallback - just return the token name for logging
+  return tokenName;
 }
 
 // Wrapper function specifically for finding referenced variables in aliases
 async function findExistingVariableOnly(tokenName, type, collection) {
   console.log('🎯 Looking for existing variable only (no creation): ' + tokenName);
-  // Use the same logic as findOrCreateVariable but with clearer naming for alias context
   return await findOrCreateVariable(tokenName, type, collection);
 }
 
@@ -635,9 +730,20 @@ async function processTokens(tokenData) {
       tokenName: tokenName
     }, result));
     
-    if (result.success) successCount++;
+    if (result.success) {
+      successCount++;
+      console.log('✅ Token ' + (processedCount + 1) + '/' + Object.keys(tokens).length + ' SUCCEEDED: ' + tokenName);
+    } else {
+      console.log('❌ Token ' + (processedCount + 1) + '/' + Object.keys(tokens).length + ' FAILED: ' + tokenName + ' - ' + result.message);
+    }
     
     processedCount++;
+    
+    // Add a small delay between token updates to allow Figma to process changes
+    // This helps prevent potential race conditions when updating multiple variables
+    if (processedCount < Object.keys(tokens).length) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
     
     // Send progress update every 10 tokens
     if (processedCount % 10 === 0) {
@@ -669,110 +775,140 @@ async function processTokens(tokenData) {
 
 // Function to create a backup of current SDS configuration
 async function createBackup() {
-  console.log('💾 Creating backup of current SDS configuration...');
+  console.log('💾 Creating comprehensive SDS backup using variable mapping...');
   
   figma.ui.postMessage({
     type: 'progress',
     progress: 0,
-    message: 'Reading current SDS variables...'
+    message: 'Initializing SDS variable backup...'
   });
   
-  const variables = await figma.variables.getLocalVariablesAsync();
   const collections = await figma.variables.getLocalVariableCollectionsAsync();
+  const totalTokens = Object.keys(SDS_VARIABLE_MAPPING).length;
   
-  console.log('Found', variables.length, 'variables across', collections.length, 'collections');
+  console.log('Backing up', totalTokens, 'known SDS variables...');
   
   const backup = {
     metadata: {
       createdAt: new Date().toISOString(),
-      version: '1.0',
-      source: 'SDS Token Importer Plugin',
-      totalVariables: variables.length,
-      totalCollections: collections.length
+      version: '2.0', // Updated for mapping-based backup
+      source: 'SDS Token Importer Plugin (Mapping-Based)',
+      totalSdsTokens: totalTokens,
+      backupMethod: 'direct-mapping'
     },
     collections: {},
     variables: {}
   };
   
-  // Store collection info
-  for (const collection of collections) {
-    backup.collections[collection.id] = {
-      name: collection.name,
-      modes: collection.modes.map(function(mode) {
-        return {
-          modeId: mode.modeId,
-          name: mode.name
-        };
-      })
-    };
-  }
-  
   figma.ui.postMessage({
     type: 'progress',
-    progress: 20,
-    message: 'Backing up variables...'
+    progress: 10,
+    message: 'Processing SDS variables...'
   });
   
   let processedCount = 0;
+  let foundCount = 0;
+  let missingCount = 0;
   const results = [];
+  const usedCollectionIds = new Set();
   
-  // Store all variable values
-  for (let i = 0; i < variables.length; i++) {
-    const variable = variables[i];
-    const progress = 20 + (i / variables.length) * 70;
+  // Process each SDS variable using our mapping
+  for (const [cssName, mapping] of Object.entries(SDS_VARIABLE_MAPPING)) {
+    const progress = 10 + (processedCount / totalTokens) * 80;
     
-    if (i % 10 === 0) {
+    if (processedCount % 20 === 0) {
       figma.ui.postMessage({
         type: 'progress',
         progress: Math.round(progress),
-        message: 'Backing up: ' + variable.name + '...'
+        message: 'Backing up: ' + cssName + '...'
       });
     }
     
     try {
-      const variableData = {
-        id: variable.id,
-        name: variable.name,
-        description: variable.description,
-        resolvedType: variable.resolvedType,
-        variableCollectionId: variable.variableCollectionId,
-        values: {}
-      };
-      
-      // Store values for each mode
-      const allModes = Object.keys(variable.valuesByMode);
-      for (const modeId of allModes) {
-        const value = variable.valuesByMode[modeId];
+      const variable = await figma.variables.getVariableByIdAsync(mapping.figmaId);
+      if (variable) {
+        foundCount++;
+        usedCollectionIds.add(variable.variableCollectionId);
         
-        // Handle different value types
-        if (value && typeof value === 'object' && value.type === 'VARIABLE_ALIAS') {
-          // Store alias references
-          variableData.values[modeId] = {
-            type: 'VARIABLE_ALIAS',
-            id: value.id
-          };
-        } else {
-          // Store direct values (colors, numbers, strings)
-          variableData.values[modeId] = value;
+        const variableData = {
+          cssName: cssName, // Store CSS name for easier restoration
+          id: variable.id,
+          name: variable.name,
+          description: variable.description,
+          resolvedType: variable.resolvedType,
+          variableCollectionId: variable.variableCollectionId,
+          values: {}
+        };
+        
+        // Store values for each mode
+        const allModes = Object.keys(variable.valuesByMode);
+        for (const modeId of allModes) {
+          const value = variable.valuesByMode[modeId];
+          
+          // Handle different value types
+          if (value && typeof value === 'object' && value.type === 'VARIABLE_ALIAS') {
+            // Enhanced alias handling - store CSS name if possible
+            let referencedCssName = null;
+            for (const [refCssName, refMapping] of Object.entries(SDS_VARIABLE_MAPPING)) {
+              if (refMapping.figmaId === value.id) {
+                referencedCssName = refCssName;
+                break;
+              }
+            }
+            
+            variableData.values[modeId] = {
+              type: 'VARIABLE_ALIAS',
+              id: value.id,
+              cssName: referencedCssName // Store CSS name for easier restoration
+            };
+          } else {
+            // Store direct values (colors, numbers, strings)
+            variableData.values[modeId] = value;
+          }
         }
+        
+        backup.variables[variable.id] = variableData;
+        
+        results.push({
+          tokenName: cssName,
+          success: true,
+          message: 'Backed up ' + allModes.length + ' mode(s)'
+        });
+        
+      } else {
+        missingCount++;
+        console.log('⚠️ SDS variable not found:', cssName, '(ID:', mapping.figmaId + ')');
+        results.push({
+          tokenName: cssName,
+          success: false,
+          message: 'Variable not found in Figma'
+        });
       }
-      
-      backup.variables[variable.id] = variableData;
-      processedCount++;
-      
-      results.push({
-        tokenName: variable.name,
-        success: true,
-        message: 'Backed up ' + allModes.length + ' mode(s)'
-      });
-      
     } catch (error) {
-      console.error('Error backing up variable', variable.name, ':', error);
+      missingCount++;
+      console.error('Error accessing SDS variable', cssName, ':', error);
       results.push({
-        tokenName: variable.name,
+        tokenName: cssName,
         success: false,
         message: 'Error: ' + error.message
       });
+    }
+    
+    processedCount++;
+  }
+  
+  // Store only the collections that contain SDS variables
+  for (const collection of collections) {
+    if (usedCollectionIds.has(collection.id)) {
+      backup.collections[collection.id] = {
+        name: collection.name,
+        modes: collection.modes.map(function(mode) {
+          return {
+            modeId: mode.modeId,
+            name: mode.name
+          };
+        })
+      };
     }
   }
   
@@ -780,28 +916,38 @@ async function createBackup() {
   figma.ui.postMessage({
     type: 'progress',
     progress: 95,
-    message: 'Saving backup...'
+    message: 'Saving SDS backup...'
   });
   
   try {
     await figma.clientStorage.setAsync('sds-backup', backup);
-    console.log('💾 Backup saved successfully');
+    console.log('💾 SDS backup saved successfully');
+    console.log('📊 Backup stats:');
+    console.log('  - SDS variables found:', foundCount);
+    console.log('  - SDS variables missing:', missingCount);
+    console.log('  - Collections used:', Object.keys(backup.collections).length);
     
     figma.ui.postMessage({
       type: 'progress',
       progress: 100,
-      message: 'Backup complete!'
+      message: 'SDS backup complete!'
     });
     
-    const message = 'Successfully backed up ' + processedCount + ' SDS variables with all their modes and values.';
+    const message = `SDS backup complete: ${foundCount} variables found, ${missingCount} missing from ${totalTokens} total SDS tokens.`;
     
     figma.ui.postMessage({
       type: 'backup-created',
       message: message,
-      results: results.slice(0, 50) // Limit results to prevent UI overflow
+      results: results.slice(0, 50), // Limit results to prevent UI overflow
+      stats: {
+        found: foundCount,
+        missing: missingCount,
+        total: totalTokens,
+        collections: Object.keys(backup.collections).length
+      }
     });
     
-    figma.notify('Backup created! ' + processedCount + ' variables saved.');
+    figma.notify(`SDS backup created! ${foundCount} of ${totalTokens} variables saved.`);
     
   } catch (storageError) {
     console.error('Error saving backup:', storageError);
@@ -894,7 +1040,31 @@ async function restoreBackup() {
         const backupValue = backupVariable.values[modeId];
         
         try {
-          currentVariable.setValueForMode(modeId, backupValue);
+          // Handle enhanced alias format from v2.0 backups
+          if (backupValue && typeof backupValue === 'object' && backupValue.type === 'VARIABLE_ALIAS') {
+            // Try to restore alias using CSS name if available (v2.0 format)
+            if (backupValue.cssName && SDS_VARIABLE_MAPPING[backupValue.cssName]) {
+              const aliasMapping = SDS_VARIABLE_MAPPING[backupValue.cssName];
+              try {
+                const aliasVariable = await figma.variables.getVariableByIdAsync(aliasMapping.figmaId);
+                if (aliasVariable) {
+                  const aliasValue = { type: 'VARIABLE_ALIAS', id: aliasVariable.id };
+                  currentVariable.setValueForMode(modeId, aliasValue);
+                  modeSuccessCount++;
+                  continue;
+                }
+              } catch (aliasError) {
+                console.log('Failed to restore alias via CSS name, falling back to ID:', aliasError.message);
+              }
+            }
+            
+            // Fallback to original ID-based alias restoration
+            const aliasValue = { type: 'VARIABLE_ALIAS', id: backupValue.id };
+            currentVariable.setValueForMode(modeId, aliasValue);
+          } else {
+            // Direct value restoration (colors, numbers, strings)
+            currentVariable.setValueForMode(modeId, backupValue);
+          }
           modeSuccessCount++;
         } catch (modeError) {
           console.error('Error restoring mode', modeId, 'for', backupVariable.name, ':', modeError);
@@ -957,6 +1127,125 @@ async function checkBackupExists() {
   }
 }
 
+// Function to generate complete variable mapping from current Figma file
+async function generateCompleteVariableMapping() {
+  console.log('🔄 Generating complete variable mapping from Figma file...');
+  
+  figma.ui.postMessage({
+    type: 'progress',
+    progress: 0,
+    message: 'Reading all variables from Figma...'
+  });
+  
+  const variables = await figma.variables.getLocalVariablesAsync();
+  const collections = await figma.variables.getLocalVariableCollectionsAsync();
+  const mapping = {};
+  
+  console.log('Found', variables.length, 'variables across', collections.length, 'collections');
+  
+  let processedCount = 0;
+  
+  for (const variable of variables) {
+    const progress = (processedCount / variables.length) * 90;
+    
+    if (processedCount % 20 === 0) {
+      figma.ui.postMessage({
+        type: 'progress',
+        progress: Math.round(progress),
+        message: 'Processing: ' + variable.name + '...'
+      });
+    }
+    
+    const collection = collections.find(c => c.id === variable.variableCollectionId);
+    const collectionName = collection ? collection.name : 'Unknown';
+    
+    // Try to reverse-engineer the CSS variable name from the Figma variable name
+    const cssVariableName = figmaNameToCssName(variable.name, collectionName);
+    
+    if (cssVariableName) {
+      mapping[cssVariableName] = {
+        figmaName: variable.name,
+        figmaId: variable.id,
+        collection: collectionName,
+        type: variable.resolvedType
+      };
+    }
+    
+    processedCount++;
+  }
+  
+  figma.ui.postMessage({
+    type: 'progress',
+    progress: 95,
+    message: 'Finalizing mapping...'
+  });
+  
+  console.log('Generated mapping for', Object.keys(mapping).length, 'variables');
+  
+  // Output the mapping as JSON for easy copying
+  const mappingJson = JSON.stringify(mapping, null, 2);
+  console.log('=== COMPLETE VARIABLE MAPPING JSON ===');
+  console.log(mappingJson);
+  console.log('=== END MAPPING ===');
+  
+  figma.ui.postMessage({
+    type: 'progress',
+    progress: 100,
+    message: 'Mapping generation complete!'
+  });
+  
+  // Send to UI for download
+  figma.ui.postMessage({
+    type: 'mapping-generated',
+    mapping: mapping,
+    json: mappingJson,
+    totalVariables: variables.length,
+    mappedVariables: Object.keys(mapping).length
+  });
+  
+  figma.notify(`Mapping generated! ${Object.keys(mapping).length} of ${variables.length} variables mapped.`);
+  
+  return mapping;
+}
+
+// Helper function to convert Figma variable names back to CSS variable names
+function figmaNameToCssName(figmaName, collectionName) {
+  // This is a best-effort conversion - you might need to adjust based on your actual naming patterns
+  let cssName = 'sds-';
+  
+  // Add collection prefix
+  if (collectionName.toLowerCase().includes('color')) {
+    cssName += 'color-';
+    
+    // Determine subcategory from figma name
+    const lowerName = figmaName.toLowerCase();
+    if (lowerName.includes('background') || lowerName.includes('bg')) {
+      cssName += 'background-';
+    } else if (lowerName.includes('text')) {
+      cssName += 'text-';
+    } else if (lowerName.includes('border')) {
+      cssName += 'border-';
+    } else if (lowerName.includes('icon')) {
+      cssName += 'icon-';
+    }
+  } else if (collectionName.toLowerCase().includes('size')) {
+    cssName += 'size-';
+  } else if (collectionName.toLowerCase().includes('typography')) {
+    cssName += 'typography-';
+  }
+  
+  // Convert the figma name part
+  let nameCore = figmaName
+    .toLowerCase()
+    .replace(/\s+/g, '-')  // spaces to hyphens
+    .replace(/\//g, '-')   // slashes to hyphens
+    .replace(/[^a-z0-9-]/g, ''); // remove special chars
+  
+  cssName += nameCore;
+  
+  return cssName;
+}
+
 // Listen for messages from the UI
 figma.ui.onmessage = async (msg) => {
   switch (msg.type) {
@@ -993,6 +1282,8 @@ figma.ui.onmessage = async (msg) => {
       }
       break;
       
+
+      
     case 'check-backup-exists':
       try {
         const exists = await checkBackupExists();
@@ -1004,6 +1295,17 @@ figma.ui.onmessage = async (msg) => {
         figma.ui.postMessage({
           type: 'backup-exists',
           exists: false
+        });
+      }
+      break;
+      
+    case 'generate-complete-mapping':
+      try {
+        await generateCompleteVariableMapping();
+      } catch (error) {
+        figma.ui.postMessage({
+          type: 'error',
+          message: 'Mapping generation failed: ' + error.message
         });
       }
       break;

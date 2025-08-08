@@ -216,44 +216,113 @@
             margin-bottom: 16px;
             display: none;
         }
+        
+        /* Tab Styles */
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 4px;
+            margin: 16px 0 20px 0;
+            gap: 4px;
+        }
+        
+        .tab-button {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .tab-button:hover {
+            background: #e9ecef;
+            color: #333;
+        }
+        
+        .tab-button.active {
+            background: #007acc;
+            color: white;
+            box-shadow: 0 1px 3px rgba(0, 122, 204, 0.3);
+        }
+        
+        .tab-content {
+            display: block;
+        }
+        
+        .tab-content.hidden {
+            display: none;
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>SDS Token Importer</h1>
+        <h1>SDS Token Manager</h1>
         <div class="description">
-            Import design tokens exported from the Simple Design System Themer. This will update your local Figma variables and styles to match your customized token values.
+            Import design tokens and manage backups for your Simple Design System
         </div>
         
-        <div class="upload-area" id="uploadArea">
-            <div class="upload-icon">📁</div>
-            <div class="upload-text">Drop your token file here or click to browse</div>
-            <div style="font-size: 11px; color: #999;">Accepts JSON files exported from SDS Themer</div>
+        <!-- Tab Navigation -->
+        <div class="tabs">
+            <button class="tab-button active" data-tab="import">📥 Import Tokens</button>
+            <button class="tab-button" data-tab="backup">🛡️ Backup & Restore</button>
         </div>
         
-        <input type="file" id="fileInput" class="file-input" accept=".json">
-        
-        <div class="file-info" id="fileInfo">
-            <div class="file-name" id="fileName"></div>
-            <div class="file-stats" id="fileStats"></div>
+        <!-- Import Tab Content -->
+        <div class="tab-content" id="import-tab">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📁</div>
+                <div class="upload-text">Drop your token file here or click to browse</div>
+                <div style="font-size: 11px; color: #999;">Accepts JSON files exported from SDS Themer</div>
+            </div>
+            
+            <input type="file" id="fileInput" class="file-input" accept=".json">
+            
+            <div class="file-info" id="fileInfo">
+                <div class="file-name" id="fileName"></div>
+                <div class="file-stats" id="fileStats"></div>
+            </div>
+            
+            <div class="error" id="error"></div>
+            
+            <button class="button" id="importButton" disabled>Import Tokens</button>
         </div>
         
-        <div class="error" id="error"></div>
+        <!-- Backup Tab Content -->
+        <div class="tab-content hidden" id="backup-tab">
+            <div class="section">
+                <h3>🛡️ SDS Backup & Restore</h3>
+                <p>Automatically backup all SDS design tokens using the built-in variable mapping. This captures all your current SDS values and allows you to restore them if needed.</p>
+                <p style="font-size: 11px; color: #666; margin: 8px 0 0 0;">
+                    ✨ <strong>Enhanced:</strong> Now uses direct variable mapping for comprehensive SDS-only backups.
+                </p>
+            </div>
+            
+            <div class="button-group">
+                <button class="button button-secondary" id="backupButton">Create SDS Backup</button>
+                <button class="button button-danger" id="restoreButton" disabled>Restore SDS Backup</button>
+            </div>
+            
+            <div class="section">
+                <h3>🔍 Debug Tools</h3>
+                <p>Generate a complete mapping of all variables in your Figma file. This helps identify missing color primitives and other variables.</p>
+                <button class="button button-secondary" id="generateMappingButton">Generate Complete Variable Mapping</button>
+            </div>
+        </div>
         
+        <!-- Shared Progress and Results -->
         <div class="progress" id="progress">
             <div class="progress-bar">
                 <div class="progress-fill" id="progressFill"></div>
             </div>
-            <div class="progress-text" id="progressText">Processing tokens...</div>
+            <div class="progress-text" id="progressText">Processing...</div>
         </div>
-        
-        <button class="button" id="importButton" disabled>Import Tokens</button>
-        
-        <div class="button-group">
-            <button class="button button-secondary" id="backupButton">Create Backup</button>
-            <button class="button button-danger" id="restoreButton" disabled>Restore Backup</button>
-        </div>
-        
+
         <button class="button button-secondary" id="closeButton">Close</button>
         
         <div class="results" id="results">
@@ -265,6 +334,28 @@
     <script>
         let tokenData = null;
         
+        // Tab functionality
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        function switchTab(targetTab) {
+            // Remove active class from all buttons and hide all content
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            tabContents.forEach(content => content.classList.add('hidden'));
+            
+            // Add active class to clicked button and show target content
+            document.querySelector(`[data-tab="${targetTab}"]`).classList.add('active');
+            document.getElementById(`${targetTab}-tab`).classList.remove('hidden');
+        }
+        
+        // Add click event listeners to tab buttons
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const targetTab = button.getAttribute('data-tab');
+                switchTab(targetTab);
+            });
+        });
+        
         const uploadArea = document.getElementById('uploadArea');
         const fileInput = document.getElementById('fileInput');
         const fileInfo = document.getElementById('fileInfo');
@@ -273,6 +364,8 @@
         const importButton = document.getElementById('importButton');
         const backupButton = document.getElementById('backupButton');
         const restoreButton = document.getElementById('restoreButton');
+        const generateMappingButton = document.getElementById('generateMappingButton');
+
         const closeButton = document.getElementById('closeButton');
         const progress = document.getElementById('progress');
         const progressFill = document.getElementById('progressFill');
@@ -385,14 +478,46 @@
             });
         }
         
+
         function enableRestoreButton() {
             restoreButton.disabled = false;
-            restoreButton.textContent = 'Restore Backup ✓';
+            restoreButton.textContent = 'Restore SDS Backup ✓';
         }
         
         function disableRestoreButton() {
             restoreButton.disabled = true;
-            restoreButton.textContent = 'Restore Backup';
+            restoreButton.textContent = 'Restore SDS Backup';
+        }
+        
+        function showMappingResults(message) {
+            progress.style.display = 'none';
+            results.style.display = 'block';
+            
+            resultsSummary.textContent = `🔗 Generated mapping for ${message.mappedVariables} of ${message.totalVariables} variables`;
+            
+            // Create download link for the mapping JSON
+            const blob = new Blob([message.json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            resultsList.innerHTML = `
+                <div style="background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 4px; padding: 12px; margin-bottom: 12px;">
+                    <p style="margin: 0 0 8px 0; font-weight: 500;">Complete Variable Mapping Generated</p>
+                    <p style="margin: 0 0 12px 0; font-size: 11px; color: #666;">
+                        This mapping shows ALL variables in your Figma file and their CSS equivalents. 
+                        Look for missing color primitives like "pink" and "green" to identify what needs to be added to the SDS mapping.
+                    </p>
+                    <a href="${url}" download="complete-figma-variable-mapping.json" style="display: inline-block; background: #007acc; color: white; text-decoration: none; padding: 8px 12px; border-radius: 4px; font-size: 11px;">
+                        📥 Download Complete Mapping JSON
+                    </a>
+                </div>
+                <div style="background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 4px; padding: 12px;">
+                    <p style="margin: 0 0 8px 0; font-weight: 500;">Console Output</p>
+                    <p style="margin: 0; font-size: 11px; color: #666;">
+                        The complete mapping has been logged to the browser console. Open Developer Tools (F12) → Console to view the full JSON.
+                        Search for "pink", "green", or other colors to see what primitives exist in your Figma file.
+                    </p>
+                </div>
+            `;
         }
         
         // Check for existing backup on load
@@ -419,7 +544,7 @@
         
         backupButton.addEventListener('click', () => {
             showProgress();
-            updateProgress(0, 'Creating backup of current SDS configuration...');
+            updateProgress(0, 'Creating comprehensive SDS backup...');
             parent.postMessage({
                 pluginMessage: {
                     type: 'create-backup'
@@ -427,16 +552,27 @@
             }, '*');
         });
         
+
         restoreButton.addEventListener('click', () => {
-            if (confirm('Are you sure you want to restore the SDS configuration from backup? This will overwrite all current values and cannot be undone.')) {
+            if (confirm('Are you sure you want to restore all SDS variables from backup? This will overwrite all current SDS values and cannot be undone.')) {
                 showProgress();
-                updateProgress(0, 'Restoring SDS configuration from backup...');
+                updateProgress(0, 'Restoring all SDS variables from backup...');
                 parent.postMessage({
                     pluginMessage: {
                         type: 'restore-backup'
                     }
                 }, '*');
             }
+        });
+        
+        generateMappingButton.addEventListener('click', () => {
+            showProgress();
+            updateProgress(0, 'Generating complete variable mapping...');
+            parent.postMessage({
+                pluginMessage: {
+                    type: 'generate-complete-mapping'
+                }
+            }, '*');
         });
         
         closeButton.addEventListener('click', () => {
@@ -477,8 +613,13 @@
                         disableRestoreButton();
                     }
                     break;
+
                 case 'backup-restored':
                     showResults(message);
+                    break;
+                    
+                case 'mapping-generated':
+                    showMappingResults(message);
                     break;
             }
         };
