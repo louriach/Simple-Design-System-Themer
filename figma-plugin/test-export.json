@@ -1,0 +1,44 @@
+{
+  "metadata": {
+    "exportType": "figma-plugin",
+    "version": "1.0",
+    "source": "Simple Design System Themer",
+    "exportedAt": "2024-01-01T00:00:00.000Z",
+    "totalTokens": 4,
+    "modifiedTokens": 3
+  },
+  "tokens": {
+    "sds-color-brand-default": {
+      "originalValue": "var(--sds-color-brand-800)",
+      "currentValue": "#ff0000",
+      "isModified": true,
+      "type": "color",
+      "collection": "Color",
+      "isPrimitive": false
+    },
+    "sds-color-brand-800": {
+      "originalValue": "#1e3a8a",
+      "currentValue": "#0000ff",
+      "isModified": true,
+      "type": "color",
+      "collection": "Color Primitives",
+      "isPrimitive": true
+    },
+    "sds-color-text-default-default": {
+      "originalValue": "var(--sds-color-gray-900)",
+      "currentValue": "#00ff00",
+      "isModified": true,
+      "type": "color",
+      "collection": "Color",
+      "isPrimitive": false
+    },
+    "sds-size-space-400": {
+      "originalValue": "16px",
+      "currentValue": "16px",
+      "isModified": false,
+      "type": "size",
+      "collection": "Size",
+      "isPrimitive": true
+    }
+  }
+} 

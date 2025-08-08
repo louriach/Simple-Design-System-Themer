@@ -1,0 +1,29 @@
+{
+  "metadata": {
+    "exportType": "figma-plugin",
+    "version": "1.0",
+    "source": "Simple Design System Themer",
+    "exportedAt": "2024-01-01T00:00:00.000Z",
+    "totalTokens": 250,
+    "modifiedTokens": 2,
+    "exportedTokens": 2
+  },
+  "tokens": {
+    "sds-color-text-neutral-on-neutral": {
+      "originalValue": "var(--sds-color-slate-100)",
+      "currentValue": "#ff6b6b",
+      "isModified": true,
+      "type": "color",
+      "collection": "Text",
+      "isPrimitive": false
+    },
+    "sds-color-brand-800": {
+      "originalValue": "#1e3a8a",
+      "currentValue": "#4338ca",
+      "isModified": true,
+      "type": "color",
+      "collection": "Primitives",
+      "isPrimitive": true
+    }
+  }
+} 

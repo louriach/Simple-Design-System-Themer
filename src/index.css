@@ -3,10 +3,8 @@
 :root {
   /* App-specific theme variables */
   --app-bg: #fafafa;
-  --app-surface: #ffffff;
+    --app-surface: #ffffff;
   --app-border: #e0e0e0;
-  --app-text: #1a1a1a;
-  --app-text-muted: #666666;
   --app-primary: #2563eb;
   --app-primary-hover: #1d4ed8;
   --app-secondary: #f1f5f9;
@@ -24,7 +22,7 @@
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background: var(--app-bg);
-  color: var(--app-text);
+  color: var(--sds-color-text-default-default, #1a1a1a);
   line-height: 1.5;
 }
 

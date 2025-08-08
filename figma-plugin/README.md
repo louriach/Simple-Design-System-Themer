@@ -1,184 +1,147 @@
 # SDS Token Importer - Figma Plugin
 
-A Figma plugin that imports customized design tokens from the Simple Design System Themer and applies them to your local Figma variables and styles.
+A Figma plugin for importing and managing Simple Design System (SDS) tokens. This plugin allows you to sync customized design tokens from the SDS Themer web app back into your Figma file, and reset variables to their default SDS configuration.
 
-## 🚀 Installation
+## Features
 
-### Development Mode
-1. Open Figma Desktop
-2. Go to `Plugins` → `Development` → `Import plugin from manifest...`
-3. Select the `manifest.json` file from this directory
-4. The plugin will be available in your development plugins
+### 🔄 **Import Custom Tokens**
+- Import design tokens exported from the SDS Themer web app
+- Update existing Figma variables with your custom values
+- Support for colors (hex values and aliases), sizes, and typography
+- Handles multiple modes (Light/Dark themes) automatically
+- Only imports tokens that have been modified, keeping file size minimal
 
-### Publishing (Future)
-This plugin can be published to the Figma Community once ready for wider use.
+### 💾 **Backup & Restore System**
+- **NEW**: Create backups of your current SDS configuration before making changes
+- **Store**: Complete variable states including all modes (Light/Dark/Custom)
+- **Restore**: Return to any previous backup with one click
+- Useful for:
+  - Backing up before major customizations
+  - Reverting problematic changes safely
+  - Experimenting with different approaches
+  - Team synchronization and version control
 
-## 📋 How to Use
+### 🎯 **Smart Variable Matching**
+- Automatically finds existing variables using multiple naming strategies
+- **Never creates duplicate variables** - only updates existing ones
+- Supports various SDS naming conventions (e.g., `bg/brand/default`, `color/background/brand/default`)
+- Handles compound terms like "on-neutral", "on-brand" correctly
 
-### Step 1: Export from SDS Themer
-1. Open the [Simple Design System Themer](http://localhost:3000)
-2. Customize your design tokens (colors, typography, sizes)
-3. Click **"Export for Figma"** button
-4. Save the `sds-tokens-for-figma.json` file
+## Installation
 
-### Step 2: Import to Figma
-1. Open your Figma file containing SDS components
-2. Run the **"SDS Token Importer"** plugin
-3. Upload your exported JSON file (drag & drop or click to browse)
-4. Review the file information showing total and modified tokens
-5. Click **"Import Tokens"** to apply changes
-6. Monitor the progress and review results
+1. In Figma, go to **Plugins** → **Development** → **Import plugin from manifest**
+2. Select the `manifest.json` file from this directory
+3. The plugin will appear in your **Plugins** menu
 
-## 🎯 What It Does
+## Usage
 
-### Token Processing
-The plugin processes three types of design tokens:
+### Importing Custom Tokens
 
-**🎨 Colors:**
-- **Primitive colors** → Creates/updates Figma color variables (e.g., `color/brand/800`)
-- **Semantic colors** → Creates/updates alias variables pointing to primitives
-- **Legacy support** → Also updates existing paint styles for backwards compatibility
+1. **Export from SDS Themer**:
+   - Use the web app to customize your design tokens
+   - Click "Export for Figma" to download a JSON file
+   - The export only includes tokens you've actually modified
 
-**📏 Sizes:**
-- **Space tokens** → Creates/updates float variables for spacing
-- **Radius tokens** → Creates/updates float variables for border radius
-- **Other sizes** → Converts rem to pixels (16px base)
+2. **Import to Figma**:
+   - Open the plugin: **Plugins** → **SDS Token Importer**
+   - Drag & drop your JSON file or click to browse
+   - Click **"Import Tokens"**
+   - Watch the progress as variables are updated
 
-**📝 Typography:**
-- **Font families** → Creates/updates string variables
-- **Font weights** → Creates/updates float variables
-- **Font scales** → Creates/updates float variables (converted to pixels)
+### Creating a Backup
 
-### Variable Organization
-The plugin organizes variables into collections:
-- **Primitives** - Base color values
-- **Background** - Semantic background colors  
-- **Border** - Semantic border colors
-- **Text** - Semantic text colors
-- **Icon** - Semantic icon colors
-- **Sizes** - All size-related tokens
-- **Typography** - All typography tokens
+1. **Open the plugin**: **Plugins** → **SDS Token Importer**
+2. **Click "Create Backup"** - this should be done BEFORE making any changes
+3. **Wait for completion** - all current SDS variables will be saved
+4. **Restore button will be enabled** showing backup is available
 
-### Alias Handling
-The plugin intelligently handles token aliases:
-```json
-{
-  "sds-color-background-brand-default": {
-    "currentValue": "var(--sds-color-brand-800)",
-    "originalValue": "var(--sds-color-brand-800)",
-    "type": "color",
-    "isPrimitive": false
-  }
-}
-```
-This creates a variable alias in Figma that references the primitive color variable.
+### Restoring from Backup
 
-## 📊 Export File Format
+1. **Open the plugin**: **Plugins** → **SDS Token Importer**  
+2. **Click "Restore Backup ✓"** (only available if backup exists)
+3. **Confirm the action** (this will overwrite current values)
+4. **Wait for completion** - all variables will return to backed-up state
 
-The exported JSON contains:
+## Backup System
 
-```json
-{
-  "metadata": {
-    "exportType": "figma-plugin",
-    "version": "1.0",
-    "source": "Simple Design System Themer",
-    "exportedAt": "2024-01-15T10:30:00Z",
-    "totalTokens": 150,
-    "modifiedTokens": 12
-  },
-  "tokens": {
-    "sds-color-brand-800": {
-      "originalValue": "#2c2c2c",
-      "currentValue": "#ff0000",
-      "isModified": true,
-      "type": "color",
-      "collection": "Primitives",
-      "isPrimitive": true
-    }
-  }
-}
-```
+The plugin stores complete SDS configurations locally in Figma:
 
-## ⚠️ Important Notes
+### What's Backed Up
+- **All Variable Values**: Including colors, sizes, typography across all modes
+- **Variable Aliases**: Maintains references between variables correctly
+- **Mode Data**: Light, Dark, and any custom modes you've created
+- **Metadata**: Backup timestamp and variable counts
 
-### Variable Naming
-- Figma variables use `/` separators (e.g., `color/brand/800`)
-- Original token names use `-` separators (e.g., `sds-color-brand-800`)
-- The plugin automatically converts between formats
+### Storage Details
+- **Local Storage**: Backups are stored in Figma's client storage (not shared between files)
+- **One Backup**: Currently stores the most recent backup (overwrites previous)
+- **Persistence**: Backup survives Figma restarts and plugin updates
+- **File Specific**: Each Figma file has its own independent backup
 
-### Existing Variables
-- **Existing variables** are updated with new values
-- **Missing variables** are created automatically
-- **Variable collections** are created if they don't exist
+## File Structure
 
-### Error Handling
-The plugin provides detailed feedback:
-- ✅ **Success**: `Updated color variable: brand/800`
-- ❌ **Error**: `Could not parse size value for space/400`
-- ⚠️ **Warning**: `No matching variable found for legacy/token`
-
-### Performance
-- Progress updates every 10 processed tokens
-- Large token sets may take a few seconds to process
-- Results show success/failure for each token
-
-## 🔧 Development
-
-### File Structure
 ```
 figma-plugin/
-├── manifest.json    # Plugin configuration
-├── code.js         # Main plugin logic
-├── ui.html         # User interface
-└── README.md       # This file
+├── manifest.json          # Plugin configuration
+├── code.js               # Main plugin logic
+├── ui.html               # Plugin interface
+└── README.md            # This file
 ```
 
-### API Usage
-The plugin uses modern Figma APIs:
-- `figma.variables` - For managing design tokens as variables
-- `figma.getLocalPaintStyles()` - For backwards compatibility with styles
-- `figma.ui` - For plugin interface communication
+## Technical Details
 
-### Testing
-1. Export a small token set from the themer
-2. Import into a test Figma file
-3. Verify variables are created/updated correctly
-4. Check both primitive and semantic tokens
-5. Test error scenarios (invalid files, missing tokens)
+### Supported Token Types
+- **Colors**: Hex values and variable aliases
+- **Sizes**: Pixel and rem values (converted to px)
+- **Typography**: Font sizes and weights
+- **Multi-mode**: Automatically updates Light, Dark, and custom modes
 
-## 🐛 Troubleshooting
+### Variable Matching Strategy
+1. **Exact match**: Direct name comparison
+2. **Case-insensitive**: Handles capitalization differences  
+3. **Partial match**: Finds variables containing key terms
+4. **Collection-specific**: Searches within relevant collections
 
-**"Invalid file format" error:**
-- Ensure you're using the "Export for Figma" button, not "Export JSON"
+### Error Handling
+- **Import**: Validates file format and token structure
+- **Reset**: Handles missing variables gracefully
+- **Progress**: Real-time updates with detailed results
+- **Logging**: Comprehensive console output for debugging
 
-**"No matching variable found" warnings:**
-- Normal for tokens that don't exist in your Figma file yet
-- New variables will be created automatically
+## Troubleshooting
 
-**Import seems stuck:**
-- Large token sets take time to process
-- Check the progress bar for updates
-- Plugin may timeout on very large imports (1000+ tokens)
+### "No backup found"
+- Create a backup first before trying to restore
+- Backups are file-specific and don't transfer between Figma files
+- If you've never created a backup, the restore button will be disabled
 
-**Variables not appearing:**
-- Check the Variables panel in Figma
-- Look for new collections created by the plugin
-- Variables may be in different collections than expected
+### "Import failed"
+- Verify the JSON file was exported from SDS Themer
+- Check the file contains the correct metadata
+- Look for JavaScript console errors in Developer Tools
 
-## 🔄 Workflow Integration
+### "Variables not updating"
+- Switch between Light/Dark modes to see changes
+- Check the Variables panel for updates
+- Some changes may require refreshing components
 
-### Recommended Workflow
-1. **Design** → Customize tokens in SDS Themer web app
-2. **Export** → Download Figma-ready JSON file
-3. **Import** → Use this plugin to apply to Figma
-4. **Design** → Use updated variables in your Figma components
-5. **Iterate** → Repeat process for design refinements
+### "Backup failed"
+- Check if you have sufficient storage in Figma
+- Large files with many variables may take longer to backup
+- Try closing and reopening the plugin if it seems stuck
 
-### Team Collaboration
-- Share exported JSON files with team members
-- Everyone can import the same token customizations
-- Maintains consistency across design files
-- Version control friendly (JSON files in Git)
+### "Restore failed"
+- Ensure the backup is compatible with current file structure
+- Some variables may have been deleted since backup was created
+- Check console for specific error messages about missing variables
 
-This plugin bridges the gap between design token customization and Figma implementation, enabling rapid design system iteration! 🎯 
+## Development
+
+The plugin uses ES5 JavaScript syntax for Figma compatibility:
+- No arrow functions or template literals
+- Traditional `function()` declarations
+- String concatenation instead of template strings
+
+## Support
+
+For issues or feature requests, check the console output for detailed error messages and variable names that can help with debugging. 

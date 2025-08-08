@@ -118,6 +118,32 @@
             background: #eee;
         }
         
+        .button-danger {
+            background: #ef4444;
+            color: white;
+            border: 1px solid #dc2626;
+        }
+        
+        .button-danger:hover {
+            background: #dc2626;
+        }
+        
+        .button-danger:disabled {
+            background: #fca5a5;
+            cursor: not-allowed;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .button-group .button {
+            margin-bottom: 0;
+            flex: 1;
+        }
+        
         .progress {
             display: none;
             margin-bottom: 16px;
@@ -222,6 +248,12 @@
         </div>
         
         <button class="button" id="importButton" disabled>Import Tokens</button>
+        
+        <div class="button-group">
+            <button class="button button-secondary" id="backupButton">Create Backup</button>
+            <button class="button button-danger" id="restoreButton" disabled>Restore Backup</button>
+        </div>
+        
         <button class="button button-secondary" id="closeButton">Close</button>
         
         <div class="results" id="results">
@@ -239,6 +271,8 @@
         const fileName = document.getElementById('fileName');
         const fileStats = document.getElementById('fileStats');
         const importButton = document.getElementById('importButton');
+        const backupButton = document.getElementById('backupButton');
+        const restoreButton = document.getElementById('restoreButton');
         const closeButton = document.getElementById('closeButton');
         const progress = document.getElementById('progress');
         const progressFill = document.getElementById('progressFill');
@@ -351,6 +385,25 @@
             });
         }
         
+        function enableRestoreButton() {
+            restoreButton.disabled = false;
+            restoreButton.textContent = 'Restore Backup ✓';
+        }
+        
+        function disableRestoreButton() {
+            restoreButton.disabled = true;
+            restoreButton.textContent = 'Restore Backup';
+        }
+        
+        // Check for existing backup on load
+        function checkForExistingBackup() {
+            parent.postMessage({
+                pluginMessage: {
+                    type: 'check-backup-exists'
+                }
+            }, '*');
+        }
+        
         // Button event listeners
         importButton.addEventListener('click', () => {
             if (tokenData) {
@@ -359,6 +412,28 @@
                     pluginMessage: {
                         type: 'import-tokens',
                         data: tokenData
+                    }
+                }, '*');
+            }
+        });
+        
+        backupButton.addEventListener('click', () => {
+            showProgress();
+            updateProgress(0, 'Creating backup of current SDS configuration...');
+            parent.postMessage({
+                pluginMessage: {
+                    type: 'create-backup'
+                }
+            }, '*');
+        });
+        
+        restoreButton.addEventListener('click', () => {
+            if (confirm('Are you sure you want to restore the SDS configuration from backup? This will overwrite all current values and cannot be undone.')) {
+                showProgress();
+                updateProgress(0, 'Restoring SDS configuration from backup...');
+                parent.postMessage({
+                    pluginMessage: {
+                        type: 'restore-backup'
                     }
                 }, '*');
             }
@@ -388,8 +463,30 @@
                     progress.style.display = 'none';
                     importButton.disabled = false;
                     break;
+                case 'backup-created':
+                    enableRestoreButton();
+                    showResults({
+                        message: message.message,
+                        results: message.results || []
+                    });
+                    break;
+                case 'backup-exists':
+                    if (message.exists) {
+                        enableRestoreButton();
+                    } else {
+                        disableRestoreButton();
+                    }
+                    break;
+                case 'backup-restored':
+                    showResults(message);
+                    break;
             }
         };
+        
+        // Initialize
+        window.addEventListener('load', () => {
+            checkForExistingBackup();
+        });
     </script>
 </body>
 </html> 

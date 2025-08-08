@@ -640,7 +640,13 @@ function App() {
   const exportForFigma = () => {
     if (!parsedTokens) return;
 
-    // Create comprehensive export for Figma plugin
+    // Check if there are any modifications to export
+    if (Object.keys(tokenUpdates).length === 0) {
+      alert('No token changes to export. Please modify some tokens first.');
+      return;
+    }
+
+    // Create export for Figma plugin with only modified tokens
     const figmaExport = {
       metadata: {
         exportType: 'figma-plugin',
@@ -648,7 +654,8 @@ function App() {
         source: 'Simple Design System Themer',
         exportedAt: new Date().toISOString(),
         totalTokens: Object.values(parsedTokens).reduce((sum, category) => sum + category.tokens.length, 0),
-        modifiedTokens: Object.keys(tokenUpdates).length
+        modifiedTokens: Object.keys(tokenUpdates).length,
+        exportedTokens: Object.keys(tokenUpdates).length // Only modified tokens are exported
       },
       tokens: {} as Record<string, {
         originalValue: string;
@@ -660,22 +667,26 @@ function App() {
       }>
     };
 
-    // Process all tokens, including modifications
+    // Process only modified tokens
     Object.values(parsedTokens).forEach(category => {
       category.tokens.forEach((token: DesignToken) => {
-        const currentValue = tokenUpdates[token.name] || token.value;
-        const isModified = token.name in tokenUpdates;
-        
-        figmaExport.tokens[token.name] = {
-          originalValue: token.value,
-          currentValue: currentValue,
-          isModified: isModified,
-          type: token.type,
-          collection: token.collection || 'other',
-          isPrimitive: token.isPrimitive
-        };
+        // Only include tokens that have been modified
+        if (token.name in tokenUpdates) {
+          const currentValue = tokenUpdates[token.name];
+          
+          figmaExport.tokens[token.name] = {
+            originalValue: token.value,
+            currentValue: currentValue,
+            isModified: true, // All exported tokens are modified
+            type: token.type,
+            collection: token.collection || 'other',
+            isPrimitive: token.isPrimitive
+          };
+        }
       });
     });
+
+    console.log('Exporting', Object.keys(figmaExport.tokens).length, 'modified tokens:', Object.keys(figmaExport.tokens));
 
     const blob = new Blob([JSON.stringify(figmaExport, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -719,8 +730,13 @@ function App() {
             <button onClick={exportJSON} className="export-btn">
               Export JSON
             </button>
-            <button onClick={exportForFigma} className="export-btn">
-              Export for Figma
+            <button 
+              onClick={exportForFigma} 
+              className="export-btn"
+              disabled={Object.keys(tokenUpdates).length === 0}
+              title={Object.keys(tokenUpdates).length === 0 ? 'No tokens modified yet' : `Export ${Object.keys(tokenUpdates).length} modified tokens to Figma`}
+            >
+              Export for Figma ({Object.keys(tokenUpdates).length})
             </button>
           </div>
         </div>

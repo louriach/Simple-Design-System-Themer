@@ -423,12 +423,12 @@
 .app-loading h1 {
   font-size: 2rem;
   font-weight: 700;
-  color: var(--app-text);
+  color: var(--sds-color-text-default-default);
   margin-bottom: 1rem;
 }
 
 .app-loading p {
-  color: var(--app-text-muted);
+  color: var(--sds-color-text-default-secondary);
   font-size: 1.1rem;
 }
 
@@ -452,11 +452,11 @@
 .header-content h1 {
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--app-text);
+  color: var(--sds-color-text-default-default);
 }
 
 .header-content p {
-  color: var(--app-text-muted);
+  color: var(--sds-color-text-default-secondary);
   font-size: 0.9rem;
   margin-top: 0.25rem;
 }
@@ -469,7 +469,7 @@
 
 .toggle-preview {
   background: var(--app-secondary);
-  color: var(--app-text);
+  color: var(--sds-color-text-default-default);
 }
 
 
@@ -484,6 +484,18 @@
 .export-btn {
   background: var(--app-primary);
   color: white;
+}
+
+.export-btn:disabled {
+  background: var(--sds-color-background-default-secondary, #f5f5f5);
+  color: var(--sds-color-text-disabled-default, #999);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.export-btn:disabled:hover {
+  background: var(--sds-color-background-default-secondary, #f5f5f5);
+  transform: none;
 }
 
 
@@ -788,7 +800,7 @@
 
 .size-preview {
   font-size: 0.75rem;
-  color: var(--app-text-muted);
+  color: var(--sds-color-text-default-secondary);
   white-space: nowrap;
 }
 
