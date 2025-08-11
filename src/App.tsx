@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { parseDesignTokens, generateUpdatedCSS, type ParsedTokens, type DesignToken } from './token-parser';
 import { TokenControl } from './components/TokenControl';
 import { ComponentPreview } from './components/ComponentPreview';
+import QuickGenerateWizard from './components/QuickGenerateWizard';
 
 // Import SDS components for collapsible sections
 import { 
@@ -9,6 +10,7 @@ import {
   AccordionItem, 
   Button,
   Text,
+  TextSubheading,
   TextHeading 
 } from '../figma-sds/src/ui/primitives';
 import { Flex, Section } from '../figma-sds/src/ui/layout';
@@ -574,7 +576,10 @@ function sortTokensInCollection(tokens: DesignToken[]): DesignToken[] {
   });
 }
 
+type AppMode = 'selection' | 'quick-generate' | 'full-customizer';
+
 function App() {
+  const [appMode, setAppMode] = useState<AppMode>('selection');
   const [parsedTokens, setParsedTokens] = useState<ParsedTokens | null>(null);
   const [tokenUpdates, setTokenUpdates] = useState<Record<string, string>>({});
   // Removed activeCategory state - using accordion sections instead
@@ -697,6 +702,48 @@ function App() {
     URL.revokeObjectURL(url);
   };
 
+  // Show mode selection screen
+  if (appMode === 'selection') {
+    return (
+      <div className="app-mode-selection">
+        <div className="mode-selection-content">
+          <header className="mode-selection-header">
+            <h1>Simple Design System Themer</h1>
+            <p>Choose how you'd like to customize your design system</p>
+          </header>
+          
+          <div className="mode-options">
+            <div className="mode-option" onClick={() => setAppMode('quick-generate')}>
+              <div className="mode-icon">⚡</div>
+              <h2>Quick Generate</h2>
+              <p>Create a complete design system from just your brand colors and font. Perfect for getting started quickly.</p>
+              <ul>
+                <li>Pick 4 brand colors</li>
+                <li>Choose your font</li>
+                <li>Set base font size</li>
+                <li>Generate 100+ tokens automatically</li>
+              </ul>
+              <Button>Start Quick Generate</Button>
+            </div>
+            
+            <div className="mode-option" onClick={() => setAppMode('full-customizer')}>
+              <div className="mode-icon">🎛️</div>
+              <h2>Full Customizer</h2>
+              <p>Fine-tune every aspect of your design system with complete control over all tokens.</p>
+              <ul>
+                <li>Edit 200+ individual tokens</li>
+                <li>Advanced color management</li>
+                <li>Typography fine-tuning</li>
+                <li>Export to Figma plugin</li>
+              </ul>
+              <Button variant="subtle">Open Full Customizer</Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (!parsedTokens) {
     return (
       <div className="app-loading">
@@ -706,49 +753,121 @@ function App() {
     );
   }
 
+  // Show Quick Generate wizard
+  if (appMode === 'quick-generate') {
+    return <QuickGenerateWizard onBack={() => setAppMode('selection')} />;
+  }
+
   const categories = Object.keys(parsedTokens) as Array<keyof ParsedTokens>;
 
   return (
     <div className="app">
-      <header className="app-header">
-        <div className="header-content">
-          <div>
-            <h1>Simple Design System Themer</h1>
-            <p>Visual CSS customization for Figma's SDS with component examples</p>
-          </div>
-          
-          <div className="header-actions">
-            <button onClick={() => setShowPreview(!showPreview)} className="toggle-preview">
-              {showPreview ? 'Hide' : 'Show'} Preview
-            </button>
-            <button onClick={resetTokens} className="reset-btn">
-              Reset All
-            </button>
-            <button onClick={exportCSS} className="export-btn">
-              Export CSS
-            </button>
-            <button onClick={exportJSON} className="export-btn">
-              Export JSON
-            </button>
-            <button 
-              onClick={exportForFigma} 
-              className="export-btn"
-              disabled={Object.keys(tokenUpdates).length === 0}
-              title={Object.keys(tokenUpdates).length === 0 ? 'No tokens modified yet' : `Export ${Object.keys(tokenUpdates).length} modified tokens to Figma`}
-            >
-              Export for Figma ({Object.keys(tokenUpdates).length})
-            </button>
-          </div>
-        </div>
-      </header>
+      <Section padding="600">
+        <Flex direction="column" gap="600" style={{ maxWidth: '1400px', margin: '0 auto' } as React.CSSProperties}>
+          {/* Header */}
+          <Flex alignSecondary="center" alignPrimary="space-between">
+            <Flex alignSecondary="center" gap="400">
+              <Button variant="subtle" onClick={() => setAppMode('selection')}>← Back to Mode Selection</Button>
+              <Flex direction="column" gap="100">
+                <TextHeading>Full Customizer</TextHeading>
+                <Text>Fine-tune every aspect of your design system with complete token control</Text>
+              </Flex>
+            </Flex>
+            
+            <Flex gap="300" alignSecondary="center">
+              <Button 
+                variant="subtle" 
+                onClick={() => setShowPreview(!showPreview)}
+              >
+                {showPreview ? 'Hide' : 'Show'} Preview
+              </Button>
+              <Button variant="subtle" onClick={resetTokens}>
+                Reset All
+              </Button>
+              <Button variant="subtle" onClick={exportCSS}>
+                Export CSS
+              </Button>
+              <Button variant="subtle" onClick={exportJSON}>
+                Export JSON
+              </Button>
+              <Button 
+                onClick={exportForFigma} 
+                disabled={Object.keys(tokenUpdates).length === 0}
+                title={Object.keys(tokenUpdates).length === 0 ? 'No tokens modified yet' : `Export ${Object.keys(tokenUpdates).length} modified tokens to Figma`}
+              >
+                Export for Figma ({Object.keys(tokenUpdates).length})
+              </Button>
+            </Flex>
+          </Flex>
 
-      <div className={`app-content ${showPreview ? 'with-preview' : 'full-width'}`}>
-        <aside className="token-controls">
-          <Section padding="600">
-            <Flex direction="column" gap="400">
+          {/* Stats and Info */}
+          <Flex 
+            alignSecondary="center" 
+            alignPrimary="space-between"
+            style={{
+              background: 'var(--sds-color-background-default-secondary)',
+              padding: 'var(--sds-size-space-400)',
+              borderRadius: 'var(--sds-size-radius-200)',
+              border: '1px solid var(--sds-color-border-default-default)'
+            } as React.CSSProperties}
+          >
+            <Flex alignSecondary="center" gap="600">
+              <Flex direction="column" gap="100">
+                <TextSubheading style={{ color: 'var(--sds-color-text-default-secondary)' } as React.CSSProperties}>
+                  Total Tokens
+                </TextSubheading>
+                <Text style={{ fontWeight: 'var(--sds-typography-weight-semibold)' } as React.CSSProperties}>
+                  {Object.values(parsedTokens).reduce((sum, category) => sum + category.tokens.length, 0)}
+                </Text>
+              </Flex>
+              <Flex direction="column" gap="100">
+                <TextSubheading style={{ color: 'var(--sds-color-text-default-secondary)' } as React.CSSProperties}>
+                  Modified
+                </TextSubheading>
+                <Text style={{ 
+                  fontWeight: 'var(--sds-typography-weight-semibold)',
+                  color: Object.keys(tokenUpdates).length > 0 ? 'var(--sds-color-text-brand-default)' : 'var(--sds-color-text-default-default)'
+                } as React.CSSProperties}>
+                  {Object.keys(tokenUpdates).length}
+                </Text>
+              </Flex>
+              <Flex direction="column" gap="100">
+                <TextSubheading style={{ color: 'var(--sds-color-text-default-secondary)' } as React.CSSProperties}>
+                  Categories
+                </TextSubheading>
+                <Text style={{ fontWeight: 'var(--sds-typography-weight-semibold)' } as React.CSSProperties}>
+                  {categories.length}
+                </Text>
+              </Flex>
+            </Flex>
+            <TextSubheading style={{ color: 'var(--sds-color-text-default-tertiary)' } as React.CSSProperties}>
+              Make precise adjustments to individual design tokens
+            </TextSubheading>
+          </Flex>
+        </Flex>
+      </Section>
+
+      <Section padding="600">
+        <Flex direction="column" gap="600" style={{ maxWidth: '1400px', margin: '0 auto' } as React.CSSProperties}>
+          <Flex gap="600" style={{ minHeight: '60vh' } as React.CSSProperties}>
+            {/* Token Controls */}
+            <Flex 
+              direction="column" 
+              gap="400"
+              style={{ 
+                flex: showPreview ? '0 0 60%' : '1',
+                background: 'var(--sds-color-background-default-default)',
+                padding: 'var(--sds-size-space-600)',
+                borderRadius: 'var(--sds-size-radius-200)',
+                border: '1px solid var(--sds-color-border-default-default)'
+              } as React.CSSProperties}
+            >
               <TextHeading>Design Tokens</TextHeading>
+              <TextSubheading style={{ color: 'var(--sds-color-text-default-secondary)' } as React.CSSProperties}>
+                Adjust individual tokens for precise control over your design system
+              </TextSubheading>
               
-                              <Accordion>
+              <Accordion>
                   {categories.map(category => {
                     const categoryData = parsedTokens?.[category];
                     const categoryTokens = categoryData?.tokens || [];
@@ -825,18 +944,35 @@ function App() {
                   })}
                 </Accordion>
             </Flex>
-          </Section>
-        </aside>
 
-                    {showPreview && (
-              <main className="preview-area">
+            {/* Preview Area */}
+            {showPreview && (
+              <Flex 
+                direction="column" 
+                gap="400"
+                style={{ 
+                  flex: '0 0 40%',
+                  background: 'var(--sds-color-background-default-default)',
+                  padding: 'var(--sds-size-space-600)',
+                  borderRadius: 'var(--sds-size-radius-200)',
+                  border: '1px solid var(--sds-color-border-default-default)',
+                  overflow: 'auto'
+                } as React.CSSProperties}
+              >
+                <TextHeading>Live Preview</TextHeading>
+                <TextSubheading style={{ color: 'var(--sds-color-text-default-secondary)' } as React.CSSProperties}>
+                  See your token changes applied in real-time
+                </TextSubheading>
+                
                 <ComponentPreview 
                   customCSS={customCSS}
                   selectedComponents={['hero', 'pricing', 'product-grid', 'faqs', 'cards', 'dialogs', 'components']}
                 />
-              </main>
+              </Flex>
             )}
-      </div>
+          </Flex>
+        </Flex>
+      </Section>
     </div>
   );
 }
