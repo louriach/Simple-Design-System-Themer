@@ -108,7 +108,18 @@ export function generateAllBrandPalettes(colors: {
  */
 export function generateCSSFromPalettes(
   palettes: BrandPalettes,
-  fontFamily: string = 'Inter',
+  fontFamilySans: string = 'Inter',
+  fontFamilySerif: string = 'Georgia',
+  fontFamilyMono: string = 'Monaco',
+  typographyMappings: Record<string, 'sans' | 'serif' | 'mono'> = {
+    'sds-typography-body-font-family': 'sans',
+    'sds-typography-heading-font-family': 'sans',
+    'sds-typography-subheading-font-family': 'sans',
+    'sds-typography-subtitle-font-family': 'serif',
+    'sds-typography-title-page-font-family': 'serif',
+    'sds-typography-title-hero-font-family': 'serif',
+    'sds-typography-code-font-family': 'mono'
+  },
   baseFontSize: number = 16
 ): string {
   const css = [':root {'];
@@ -130,8 +141,12 @@ export function generateCSSFromPalettes(
     css.push(`  --sds-color-red-${shade}: ${color};`);
   });
   
-  // Typography
-  css.push(`  --sds-typography-family-sans: "${fontFamily}", sans-serif;`);
+  // Typography primitives
+  css.push('');
+  css.push('  /* Typography primitives */');
+  css.push(`  --sds-typography-family-sans: "${fontFamilySans}", sans-serif;`);
+  css.push(`  --sds-typography-family-serif: "${fontFamilySerif}", serif;`);
+  css.push(`  --sds-typography-family-mono: "${fontFamilyMono}", monospace;`);
   
   // Font size scale based on baseFontSize
   const scale = baseFontSize / 16; // Relative to default 16px
@@ -145,6 +160,23 @@ export function generateCSSFromPalettes(
   css.push(`  --sds-typography-scale-08: ${3 * scale}rem;`);
   css.push(`  --sds-typography-scale-09: ${4 * scale}rem;`);
   css.push(`  --sds-typography-scale-10: ${4.5 * scale}rem;`);
+
+  // Typography semantic tokens that reference the mapped families
+  css.push('');
+  css.push('  /* Typography semantic tokens */');
+  Object.entries(typographyMappings).forEach(([styleToken, fontCategory]) => {
+    css.push(`  --${styleToken}: var(--sds-typography-family-${fontCategory});`);
+  });
+
+  // Font shorthand tokens (used by components) - now use semantic family tokens
+  css.push('');
+  css.push('  /* Font shorthand tokens */');
+  css.push(`  --sds-font-body-base: normal var(--sds-typography-body-font-weight-regular) var(--sds-typography-body-size-medium) var(--sds-typography-body-font-family);`);
+  css.push(`  --sds-font-body-strong: normal var(--sds-typography-body-font-weight-strong) var(--sds-typography-body-size-medium) var(--sds-typography-body-font-family);`);
+  css.push(`  --sds-font-heading: normal var(--sds-typography-heading-font-weight) var(--sds-typography-heading-size-base) var(--sds-typography-heading-font-family);`);
+  css.push(`  --sds-font-subheading: normal var(--sds-typography-subheading-font-weight) var(--sds-typography-subheading-size-medium) var(--sds-typography-subheading-font-family);`);
+  css.push(`  --sds-font-title-page: normal var(--sds-typography-title-page-font-weight) var(--sds-typography-title-page-size-base) var(--sds-typography-title-page-font-family);`);
+  css.push(`  --sds-font-body-code: normal var(--sds-typography-code-font-weight) var(--sds-typography-code-size-base) var(--sds-typography-code-font-family);`);
 
   // Semantic tokens that reference the primitives
   css.push('');
@@ -205,7 +237,18 @@ export function generateCSSFromPalettes(
  */
 export function generateTokenExport(
   palettes: BrandPalettes,
-  fontFamily: string = 'Inter',
+  fontFamilySans: string = 'Inter',
+  fontFamilySerif: string = 'Georgia',
+  fontFamilyMono: string = 'Monaco',
+  typographyMappings: Record<string, 'sans' | 'serif' | 'mono'> = {
+    'sds-typography-body-font-family': 'sans',
+    'sds-typography-heading-font-family': 'sans',
+    'sds-typography-subheading-font-family': 'sans',
+    'sds-typography-subtitle-font-family': 'serif',
+    'sds-typography-title-page-font-family': 'serif',
+    'sds-typography-title-hero-font-family': 'serif',
+    'sds-typography-code-font-family': 'mono'
+  },
   baseFontSize: number = 16
 ): any {
   const tokens: any = {};
@@ -259,12 +302,62 @@ export function generateTokenExport(
   // Add typography tokens
   tokens['sds-typography-family-sans'] = {
     originalValue: 'Inter',
-    currentValue: `"${fontFamily}", sans-serif`,
+    currentValue: `"${fontFamilySans}", sans-serif`,
     isModified: true,
     type: 'string',
     collection: 'Typography Primitives',
     isPrimitive: true
   };
+  
+  tokens['sds-typography-family-serif'] = {
+    originalValue: 'noto serif',
+    currentValue: `"${fontFamilySerif}", serif`,
+    isModified: true,
+    type: 'string',
+    collection: 'Typography Primitives',
+    isPrimitive: true
+  };
+  
+  tokens['sds-typography-family-mono'] = {
+    originalValue: 'roboto mono',
+    currentValue: `"${fontFamilyMono}", monospace`,
+    isModified: true,
+    type: 'string',
+    collection: 'Typography Primitives',
+    isPrimitive: true
+  };
+
+  // Add typography semantic tokens that reference the mapped families
+  const typographySemantics: Record<string, string> = {};
+  Object.entries(typographyMappings).forEach(([styleToken, fontCategory]) => {
+    typographySemantics[styleToken] = `var(--sds-typography-family-${fontCategory})`;
+  });
+  
+  // Add font shorthand tokens  
+  const fontShorthands = {
+    'sds-font-body-base': 'normal var(--sds-typography-body-font-weight-regular) var(--sds-typography-body-size-medium) var(--sds-typography-body-font-family)',
+    'sds-font-body-strong': 'normal var(--sds-typography-body-font-weight-strong) var(--sds-typography-body-size-medium) var(--sds-typography-body-font-family)',
+    'sds-font-heading': 'normal var(--sds-typography-heading-font-weight) var(--sds-typography-heading-size-base) var(--sds-typography-heading-font-family)',
+    'sds-font-subheading': 'normal var(--sds-typography-subheading-font-weight) var(--sds-typography-subheading-size-medium) var(--sds-typography-subheading-font-family)',
+    'sds-font-title-page': 'normal var(--sds-typography-title-page-font-weight) var(--sds-typography-title-page-size-base) var(--sds-typography-title-page-font-family)',
+    'sds-font-body-code': 'normal var(--sds-typography-code-font-weight) var(--sds-typography-code-size-base) var(--sds-typography-code-font-family)'
+  };
+  
+  // Combine all typography semantics
+  const allTypographySemantics = { ...typographySemantics, ...fontShorthands };
+
+  // Add typography semantic tokens to the export
+  Object.entries(allTypographySemantics).forEach(([tokenName, aliasValue]) => {
+    tokens[tokenName] = {
+      originalValue: '',
+      currentValue: aliasValue,
+      isModified: true,
+      type: 'string',
+      collection: 'Typography Semantics',
+      isPrimitive: false,
+      isAlias: true
+    };
+  });
   
   // Add font scale tokens
   const scale = baseFontSize / 16;

@@ -1,29 +1,27 @@
 import React, { useState } from 'react';
-
-// Import SDS components - same as ComponentPreview
-import { 
-  Button, 
-  ButtonGroup,
-  Text, 
+import {
+  Button,
+  Text,
   TextHeading,
   TextSubheading,
-  TextStrong,
-  Input,
-  Textarea,
   Notification,
   Tag,
-  Avatar,
-  Link,
-  Select,
+  Input,
+  Textarea,
   SwitchField,
   SwitchGroup,
   CheckboxField,
-  CheckboxGroup
+  CheckboxGroup,
+  Avatar,
+  Link
 } from '../../figma-sds/src/ui/primitives';
-import { Flex, Section } from '../../figma-sds/src/ui/layout';
 
-// Import icons
-import { 
+import {
+  Flex,
+  Section
+} from '../../figma-sds/src/ui/layout';
+
+import {
   IconInfo,
   IconAlertCircle
 } from '../../figma-sds/src/ui/icons';
@@ -35,8 +33,19 @@ interface BrandInputs {
   greenColor: string;
   yellowColor: string;
   redColor: string;
-  fontFamily: string;
+  fontFamilySans: string;
+  fontFamilySerif: string;
+  fontFamilyMono: string;
   baseFontSize: number;
+  typographyMappings: {
+    'sds-typography-body-font-family': 'sans' | 'serif' | 'mono';
+    'sds-typography-heading-font-family': 'sans' | 'serif' | 'mono';
+    'sds-typography-subheading-font-family': 'sans' | 'serif' | 'mono';
+    'sds-typography-subtitle-font-family': 'sans' | 'serif' | 'mono';
+    'sds-typography-title-page-font-family': 'sans' | 'serif' | 'mono';
+    'sds-typography-title-hero-font-family': 'sans' | 'serif' | 'mono';
+    'sds-typography-code-font-family': 'sans' | 'serif' | 'mono';
+  };
 }
 
 interface QuickGenerateWizardProps {
@@ -46,20 +55,234 @@ interface QuickGenerateWizardProps {
 const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => {
   const [step, setStep] = useState<'inputs' | 'preview' | 'complete'>('inputs');
   const [brandInputs, setBrandInputs] = useState<BrandInputs>({
-    mainColor: '#3b82f6',
-    greenColor: '#10b981',
-    yellowColor: '#f59e0b',
-    redColor: '#ef4444',
-    fontFamily: 'Inter',
-    baseFontSize: 16
+    mainColor: '#2c2c2c',
+    greenColor: '#14ae5c',
+    yellowColor: '#e8b931',
+    redColor: '#ec221f',
+    fontFamilySans: 'inter',
+    fontFamilySerif: 'noto serif',
+    fontFamilyMono: 'roboto mono',
+    baseFontSize: 16,
+    typographyMappings: {
+      'sds-typography-body-font-family': 'sans',
+      'sds-typography-heading-font-family': 'sans',
+      'sds-typography-subheading-font-family': 'sans',
+      'sds-typography-subtitle-font-family': 'sans',
+      'sds-typography-title-page-font-family': 'serif',
+      'sds-typography-title-hero-font-family': 'serif',
+      'sds-typography-code-font-family': 'mono'
+    }
   });
   const [generatedPalettes, setGeneratedPalettes] = useState<BrandPalettes | null>(null);
   const [generatedCSS, setGeneratedCSS] = useState<string>('');
+
+  // Generate CSS custom properties from the generated palettes (always at top level)
+  const generatedCSSVars = React.useMemo(() => {
+    if (!generatedPalettes) return {};
+    
+    const cssVars: Record<string, string> = {};
+    
+    // Brand primitive tokens
+    Object.entries(generatedPalettes.brand).forEach(([shade, color]) => {
+      cssVars[`--sds-color-brand-${shade}`] = color as string;
+    });
+    
+    // Green primitive tokens
+    Object.entries(generatedPalettes.green).forEach(([shade, color]) => {
+      cssVars[`--sds-color-green-${shade}`] = color as string;
+    });
+    
+    // Yellow primitive tokens
+    Object.entries(generatedPalettes.yellow).forEach(([shade, color]) => {
+      cssVars[`--sds-color-yellow-${shade}`] = color as string;
+    });
+    
+    // Red primitive tokens
+    Object.entries(generatedPalettes.red).forEach(([shade, color]) => {
+      cssVars[`--sds-color-red-${shade}`] = color as string;
+    });
+    
+    // Essential base color primitives (gray and white) - use SDS defaults
+    cssVars['--sds-color-white-1000'] = '#ffffff';
+    cssVars['--sds-color-white-500'] = '#ffffff80';
+    cssVars['--sds-color-gray-100'] = '#f8f9fa';
+    cssVars['--sds-color-gray-200'] = '#e9ecef';
+    cssVars['--sds-color-gray-300'] = '#dee2e6';
+    cssVars['--sds-color-gray-400'] = '#ced4da';
+    cssVars['--sds-color-gray-500'] = '#adb5bd';
+    cssVars['--sds-color-gray-600'] = '#6c757d';
+    cssVars['--sds-color-gray-700'] = '#495057';
+    cssVars['--sds-color-gray-800'] = '#343a40';
+    cssVars['--sds-color-gray-900'] = '#212529';
+    cssVars['--sds-color-black-100'] = '#00000010';
+    cssVars['--sds-color-black-200'] = '#00000020';
+    
+    // Essential default semantic tokens
+    cssVars['--sds-color-background-default-default'] = 'var(--sds-color-white-1000)';
+    cssVars['--sds-color-background-default-default-hover'] = 'var(--sds-color-gray-100)';
+    cssVars['--sds-color-background-default-secondary'] = 'var(--sds-color-gray-100)';
+    cssVars['--sds-color-background-default-secondary-hover'] = 'var(--sds-color-gray-200)';
+    cssVars['--sds-color-border-default-default'] = 'var(--sds-color-gray-300)';
+    cssVars['--sds-color-border-default-secondary'] = 'var(--sds-color-gray-500)';
+    cssVars['--sds-color-icon-default-default'] = 'var(--sds-color-gray-900)';
+    cssVars['--sds-color-icon-default-secondary'] = 'var(--sds-color-gray-500)';
+    cssVars['--sds-color-text-default-default'] = 'var(--sds-color-gray-900)';
+    cssVars['--sds-color-text-default-secondary'] = 'var(--sds-color-gray-500)';
+    
+    // Brand semantic tokens using the brand palette (matching SDS theme.css exactly)
+    cssVars['--sds-color-background-brand-default'] = `var(--sds-color-brand-800)`;
+    cssVars['--sds-color-background-brand-hover'] = `var(--sds-color-brand-900)`;
+    cssVars['--sds-color-background-brand-secondary'] = `var(--sds-color-brand-200)`;
+    cssVars['--sds-color-background-brand-secondary-hover'] = `var(--sds-color-brand-300)`;
+    cssVars['--sds-color-background-brand-tertiary'] = `var(--sds-color-brand-100)`;
+    cssVars['--sds-color-background-brand-tertiary-hover'] = `var(--sds-color-brand-200)`;
+    cssVars['--sds-color-border-brand-default'] = `var(--sds-color-brand-800)`;
+    cssVars['--sds-color-border-brand-secondary'] = `var(--sds-color-brand-600)`;
+    cssVars['--sds-color-border-brand-tertiary'] = `var(--sds-color-brand-500)`;
+    cssVars['--sds-color-text-brand-default'] = `var(--sds-color-brand-800)`;
+    cssVars['--sds-color-text-brand-on-brand'] = `var(--sds-color-brand-100)`;
+    cssVars['--sds-color-text-brand-on-brand-secondary'] = `var(--sds-color-brand-900)`;
+    cssVars['--sds-color-text-brand-on-brand-tertiary'] = `var(--sds-color-brand-800)`;
+    cssVars['--sds-color-text-brand-secondary'] = `var(--sds-color-brand-600)`;
+    cssVars['--sds-color-text-brand-tertiary'] = `var(--sds-color-brand-500)`;
+    cssVars['--sds-color-icon-brand-default'] = `var(--sds-color-brand-800)`;
+    cssVars['--sds-color-icon-brand-on-brand'] = `var(--sds-color-brand-100)`;
+    cssVars['--sds-color-icon-brand-on-brand-secondary'] = `var(--sds-color-brand-900)`;
+    cssVars['--sds-color-icon-brand-on-brand-tertiary'] = `var(--sds-color-brand-800)`;
+    cssVars['--sds-color-icon-brand-secondary'] = `var(--sds-color-brand-600)`;
+    cssVars['--sds-color-icon-brand-tertiary'] = `var(--sds-color-brand-500)`;
+    
+    // Success tokens using the green palette
+    cssVars['--sds-color-background-success-default'] = `var(--sds-color-green-500)`;
+    cssVars['--sds-color-text-success-default'] = `var(--sds-color-green-800)`;
+    cssVars['--sds-color-border-success-default'] = `var(--sds-color-green-600)`;
+    
+    cssVars['--sds-color-background-warning-default'] = `var(--sds-color-yellow-500)`;
+    cssVars['--sds-color-text-warning-default'] = `var(--sds-color-yellow-800)`;
+    cssVars['--sds-color-border-warning-default'] = `var(--sds-color-yellow-600)`;
+    
+    // Danger tokens - complete set for Button and Notification components (matching SDS theme.css exactly)
+    cssVars['--sds-color-background-danger-default'] = `var(--sds-color-red-500)`;
+    cssVars['--sds-color-background-danger-hover'] = `var(--sds-color-red-600)`;
+    cssVars['--sds-color-background-danger-secondary'] = `var(--sds-color-red-200)`;
+    cssVars['--sds-color-background-danger-secondary-hover'] = `var(--sds-color-red-300)`;
+    cssVars['--sds-color-background-danger-tertiary'] = `var(--sds-color-red-100)`;
+    cssVars['--sds-color-background-danger-tertiary-hover'] = `var(--sds-color-red-200)`;
+    cssVars['--sds-color-text-danger-default'] = `var(--sds-color-red-700)`;
+    cssVars['--sds-color-text-danger-on-danger'] = `var(--sds-color-red-100)`;
+    cssVars['--sds-color-text-danger-on-danger-tertiary'] = `var(--sds-color-red-700)`;
+    cssVars['--sds-color-border-danger-default'] = `var(--sds-color-red-700)`;
+    cssVars['--sds-color-border-danger-secondary'] = `var(--sds-color-red-600)`;
+    cssVars['--sds-color-icon-danger-on-danger-tertiary'] = `var(--sds-color-red-700)`;
+
+    // Typography primitive tokens - all three families
+    cssVars['--sds-typography-family-sans'] = `"${brandInputs.fontFamilySans}", sans-serif`;
+    cssVars['--sds-typography-family-serif'] = `"${brandInputs.fontFamilySerif}", serif`;
+    cssVars['--sds-typography-family-mono'] = `"${brandInputs.fontFamilyMono}", monospace`;
+    
+    // Typography scale (base font size affects the scale)
+    // Default SDS scale assumes 16px base, so calculate scale factor
+    const scaleFactor = brandInputs.baseFontSize / 16;
+    cssVars['--sds-typography-scale-01'] = `${0.75 * scaleFactor}rem`;
+    cssVars['--sds-typography-scale-02'] = `${0.875 * scaleFactor}rem`;
+    cssVars['--sds-typography-scale-03'] = `${1 * scaleFactor}rem`;
+    cssVars['--sds-typography-scale-04'] = `${1.25 * scaleFactor}rem`;
+    cssVars['--sds-typography-scale-05'] = `${1.5 * scaleFactor}rem`;
+    cssVars['--sds-typography-scale-06'] = `${2 * scaleFactor}rem`;
+    cssVars['--sds-typography-scale-07'] = `${2.5 * scaleFactor}rem`;
+    cssVars['--sds-typography-scale-08'] = `${3 * scaleFactor}rem`;
+    cssVars['--sds-typography-scale-09'] = `${4 * scaleFactor}rem`;
+    cssVars['--sds-typography-scale-10'] = `${4.5 * scaleFactor}rem`;
+    
+    // Semantic typography family tokens (mapped by user choice)
+    Object.entries(brandInputs.typographyMappings).forEach(([tokenName, fontCategory]) => {
+      cssVars[`--sds-typography-${tokenName}-font-family`] = `var(--sds-typography-family-${fontCategory})`;
+    });
+
+    // Sizing and spacing tokens (essential for component layout)
+    cssVars['--sds-size-space-0'] = '0rem';
+    cssVars['--sds-size-space-050'] = '0.125rem';
+    cssVars['--sds-size-space-100'] = '0.25rem';
+    cssVars['--sds-size-space-150'] = '0.375rem';
+    cssVars['--sds-size-space-200'] = '0.5rem';
+    cssVars['--sds-size-space-300'] = '0.75rem';
+    cssVars['--sds-size-space-400'] = '1rem';
+    cssVars['--sds-size-space-500'] = '1.25rem';
+    cssVars['--sds-size-space-600'] = '1.5rem';
+    cssVars['--sds-size-space-700'] = '1.75rem';
+    cssVars['--sds-size-space-800'] = '2rem';
+    cssVars['--sds-size-space-900'] = '2.25rem';
+    cssVars['--sds-size-space-1000'] = '2.5rem';
+    cssVars['--sds-size-space-1200'] = '3rem';
+    cssVars['--sds-size-space-1600'] = '4rem';
+    cssVars['--sds-size-space-2400'] = '6rem';
+
+    // Border radius tokens
+    cssVars['--sds-size-radius-100'] = '0.25rem';
+    cssVars['--sds-size-radius-200'] = '0.5rem';
+    cssVars['--sds-size-radius-400'] = '1rem';
+    cssVars['--sds-size-radius-full'] = '624.9375rem';
+
+    // Stroke width tokens
+    cssVars['--sds-size-stroke-border'] = '1px';
+    cssVars['--sds-size-stroke-focus'] = '2px';
+    
+    // Typography weight and size tokens (essential for font shorthand)
+    cssVars['--sds-typography-body-font-weight-regular'] = '400';
+    cssVars['--sds-typography-body-font-weight-strong'] = '600';
+    cssVars['--sds-typography-body-size-small'] = 'var(--sds-typography-scale-02)';
+    cssVars['--sds-typography-body-size-medium'] = 'var(--sds-typography-scale-03)';
+    cssVars['--sds-typography-heading-font-weight'] = '600';
+    cssVars['--sds-typography-heading-size-base'] = 'var(--sds-typography-scale-05)';
+    cssVars['--sds-typography-subheading-font-weight'] = '600';
+    cssVars['--sds-typography-subheading-size-medium'] = 'var(--sds-typography-scale-04)';
+    cssVars['--sds-typography-title-page-font-weight'] = '700';
+    cssVars['--sds-typography-title-page-size-base'] = 'var(--sds-typography-scale-07)';
+    cssVars['--sds-typography-code-font-weight'] = '400';
+    cssVars['--sds-typography-code-size-base'] = 'var(--sds-typography-scale-03)';
+
+    // Font shorthand tokens (used by components) - now use semantic family tokens
+    cssVars['--sds-font-body-small'] = `normal var(--sds-typography-body-font-weight-regular) var(--sds-typography-body-size-small) var(--sds-typography-body-font-family)`;
+    cssVars['--sds-font-body-base'] = `normal var(--sds-typography-body-font-weight-regular) var(--sds-typography-body-size-medium) var(--sds-typography-body-font-family)`;
+    cssVars['--sds-font-body-strong'] = `normal var(--sds-typography-body-font-weight-strong) var(--sds-typography-body-size-medium) var(--sds-typography-body-font-family)`;
+    cssVars['--sds-font-heading'] = `normal var(--sds-typography-heading-font-weight) var(--sds-typography-heading-size-base) var(--sds-typography-heading-font-family)`;
+    cssVars['--sds-font-subheading'] = `normal var(--sds-typography-subheading-font-weight) var(--sds-typography-subheading-size-medium) var(--sds-typography-subheading-font-family)`;
+    cssVars['--sds-font-title-page'] = `normal var(--sds-typography-title-page-font-weight) var(--sds-typography-title-page-size-base) var(--sds-typography-title-page-font-family)`;
+    cssVars['--sds-font-body-code'] = `normal var(--sds-typography-code-font-weight) var(--sds-typography-code-size-base) var(--sds-typography-code-font-family)`;
+    
+    return cssVars;
+  }, [generatedPalettes, brandInputs]);
+
+  // Apply CSS variables to the preview container with higher specificity
+  React.useEffect(() => {
+    if (generatedCSSVars && Object.keys(generatedCSSVars).length > 0) {
+      const previewElement = document.querySelector('.quick-generate-preview');
+      if (previewElement) {
+        Object.entries(generatedCSSVars).forEach(([property, value]) => {
+          // Use important priority to override SDS default theme
+          (previewElement as HTMLElement).style.setProperty(property, value, 'important');
+        });
+      }
+    }
+  }, [generatedCSSVars]);
 
   const handleInputChange = (field: keyof BrandInputs, value: string | number) => {
     setBrandInputs(prev => ({
       ...prev,
       [field]: value
+    }));
+  };
+
+  const handleTypographyMappingChange = (
+    styleToken: keyof BrandInputs['typographyMappings'], 
+    fontCategory: 'sans' | 'serif' | 'mono'
+  ) => {
+    setBrandInputs(prev => ({
+      ...prev,
+      typographyMappings: {
+        ...prev.typographyMappings,
+        [styleToken]: fontCategory
+      }
     }));
   };
 
@@ -76,7 +299,10 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
       // Generate CSS from palettes
       const css = generateCSSFromPalettes(
         palettes,
-        brandInputs.fontFamily,
+        brandInputs.fontFamilySans,
+        brandInputs.fontFamilySerif,
+        brandInputs.fontFamilyMono,
+        brandInputs.typographyMappings,
         brandInputs.baseFontSize
       );
       
@@ -104,17 +330,20 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
   const exportForFigma = () => {
     if (!generatedPalettes) return;
     
-    const tokenExport = generateTokenExport(
+    const tokens = generateTokenExport(
       generatedPalettes,
-      brandInputs.fontFamily,
+      brandInputs.fontFamilySans,
+      brandInputs.fontFamilySerif,
+      brandInputs.fontFamilyMono,
+      brandInputs.typographyMappings,
       brandInputs.baseFontSize
     );
     
-    const blob = new Blob([JSON.stringify(tokenExport, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(tokens, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'quick-generated-sds-tokens-for-figma.json';
+    a.download = 'quick-generated-sds-tokens.json';
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -123,278 +352,284 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
     return (
       <div className="quick-generate-wizard">
         <Section padding="600">
-          <Flex direction="column" gap="600" style={{ maxWidth: '800px', margin: '0 auto' } as React.CSSProperties}>
+          <Flex direction="column" gap="600" style={{ maxWidth: '1200px', margin: '0 auto' } as React.CSSProperties}>
             {/* Header */}
             <Flex direction="column" alignSecondary="center" gap="400">
-              <Button variant="subtle" onClick={onBack}>← Back</Button>
-              <Flex direction="column" gap="100">
-                <TextHeading>Quick Generate</TextHeading>
-                <Text>Create your design system from brand essentials</Text>
-              </Flex>
+              <Button variant="subtle" onClick={onBack}>← Back to Mode Selection</Button>
+              <TextHeading>Quick Generate Design System</TextHeading>
+              <TextSubheading>Customize your brand colors, typography, and spacing with this simplified approach</TextSubheading>
             </Flex>
 
-            {/* Brand Colors Section */}
-            <Flex 
-              direction="column" 
-              gap="400" 
-              style={{
-                background: 'var(--sds-color-background-default-secondary)',
-                padding: 'var(--sds-size-space-600)',
-                borderRadius: 'var(--sds-size-radius-200)',
-                border: '1px solid var(--sds-color-border-default-default)'
-              } as React.CSSProperties}
-            >
-              <TextHeading>Brand Colors</TextHeading>
-              <TextSubheading style={{ color: 'var(--sds-color-text-default-secondary)' } as React.CSSProperties}>
-                Choose your core brand colors. We'll generate 10 shades for each using perceptually uniform OKLCH color space.
-              </TextSubheading>
-              
-              <Flex direction="column" gap="400">
-                {/* Main Brand Color */}
-                <Flex direction="column" gap="200">
-                  <Text style={{ fontWeight: 'var(--sds-typography-weight-medium)' } as React.CSSProperties}>
-                    Main Brand Color
-                  </Text>
-                  <Flex direction="row" alignSecondary="center" gap="300" className="keep-row">
-                    <div style={{ position: 'relative' }}>
+            {/* Inputs */}
+            <Flex direction="column" gap="600">
+              {/* Brand Colors */}
+              <Section padding="600">
+                <TextHeading>Brand Colors</TextHeading>
+                <Flex direction="column" gap="400">
+                  {/* Main Brand Color */}
+                  <Flex direction="row" gap="300" alignSecondary="center" className="keep-row">
+                    <Text style={{ flex: '0 0 200px' } as React.CSSProperties}>Main Brand Color</Text>
+                    <div style={{ position: 'relative' } as React.CSSProperties}>
                       <div 
-                        className="sds-color-preview"
+                        className="sds-color-preview" 
                         style={{ 
-                          width: '48px',
-                          height: '48px',
-                          backgroundColor: brandInputs.mainColor,
-                          borderRadius: '8px',
-                          border: '1px solid #d9d9d9',
-                          cursor: 'pointer'
+                          width: '40px', 
+                          height: '40px', 
+                          backgroundColor: brandInputs.mainColor, 
+                          border: '1px solid var(--sds-color-border-default-default)', 
+                          borderRadius: 'var(--sds-size-radius-100)', 
+                          cursor: 'pointer' 
                         } as React.CSSProperties}
-                        onClick={() => document.getElementById('main-color')?.click()}
+                        onClick={() => document.getElementById('main-color-input')?.click()}
                       />
                       <input
-                        id="main-color"
+                        id="main-color-input"
                         type="color"
                         value={brandInputs.mainColor}
                         onChange={(e) => handleInputChange('mainColor', e.target.value)}
                         style={{ 
-                          position: 'absolute',
-                          top: 0,
-                          left: 0,
-                          width: '48px',
-                          height: '48px',
-                          opacity: 0,
-                          cursor: 'pointer'
-                        }}
+                          position: 'absolute', 
+                          top: 0, 
+                          left: 0, 
+                          width: '40px', 
+                          height: '40px', 
+                          opacity: 0, 
+                          cursor: 'pointer' 
+                        } as React.CSSProperties}
                       />
                     </div>
                     <input
                       type="text"
+                      placeholder="#2c2c2c"
                       value={brandInputs.mainColor}
                       onChange={(e) => handleInputChange('mainColor', e.target.value)}
                       className="sds-input"
-                      placeholder="#3b82f6"
+                      style={{ flex: '1 1 0%' } as React.CSSProperties}
                     />
                   </Flex>
-                </Flex>
 
-                {/* Green Accent */}
-                <Flex direction="column" gap="200">
-                  <Text style={{ fontWeight: 'var(--sds-typography-weight-medium)' } as React.CSSProperties}>
-                    Success/Positive Color
-                  </Text>
-                  <Flex direction="row" alignSecondary="center" gap="300" className="keep-row">
-                    <div style={{ position: 'relative' }}>
+                  {/* Success Color */}
+                  <Flex direction="row" gap="300" alignSecondary="center" className="keep-row">
+                    <Text style={{ flex: '0 0 200px' } as React.CSSProperties}>Success/Positive Color</Text>
+                    <div style={{ position: 'relative' } as React.CSSProperties}>
                       <div 
-                        className="sds-color-preview"
+                        className="sds-color-preview" 
                         style={{ 
-                          width: '48px',
-                          height: '48px',
-                          backgroundColor: brandInputs.greenColor,
-                          borderRadius: '8px',
-                          border: '1px solid #d9d9d9',
-                          cursor: 'pointer'
+                          width: '40px', 
+                          height: '40px', 
+                          backgroundColor: brandInputs.greenColor, 
+                          border: '1px solid var(--sds-color-border-default-default)', 
+                          borderRadius: 'var(--sds-size-radius-100)', 
+                          cursor: 'pointer' 
                         } as React.CSSProperties}
-                        onClick={() => document.getElementById('green-color')?.click()}
+                        onClick={() => document.getElementById('green-color-input')?.click()}
                       />
                       <input
-                        id="green-color"
+                        id="green-color-input"
                         type="color"
                         value={brandInputs.greenColor}
                         onChange={(e) => handleInputChange('greenColor', e.target.value)}
                         style={{ 
-                          position: 'absolute',
-                          top: 0,
-                          left: 0,
-                          width: '48px',
-                          height: '48px',
-                          opacity: 0,
-                          cursor: 'pointer'
-                        }}
+                          position: 'absolute', 
+                          top: 0, 
+                          left: 0, 
+                          width: '40px', 
+                          height: '40px', 
+                          opacity: 0, 
+                          cursor: 'pointer' 
+                        } as React.CSSProperties}
                       />
                     </div>
                     <input
                       type="text"
+                      placeholder="#14ae5c"
                       value={brandInputs.greenColor}
                       onChange={(e) => handleInputChange('greenColor', e.target.value)}
                       className="sds-input"
-                      placeholder="#10b981"
+                      style={{ flex: '1 1 0%' } as React.CSSProperties}
                     />
                   </Flex>
-                </Flex>
 
-                {/* Yellow Accent */}
-                <Flex direction="column" gap="200">
-                  <Text style={{ fontWeight: 'var(--sds-typography-weight-medium)' } as React.CSSProperties}>
-                    Warning/Caution Color
-                  </Text>
-                  <Flex direction="row" alignSecondary="center" gap="300" className="keep-row">
-                    <div style={{ position: 'relative' }}>
+                  {/* Warning Color */}
+                  <Flex direction="row" gap="300" alignSecondary="center" className="keep-row">
+                    <Text style={{ flex: '0 0 200px' } as React.CSSProperties}>Warning/Caution Color</Text>
+                    <div style={{ position: 'relative' } as React.CSSProperties}>
                       <div 
-                        className="sds-color-preview"
+                        className="sds-color-preview" 
                         style={{ 
-                          width: '48px',
-                          height: '48px',
-                          backgroundColor: brandInputs.yellowColor,
-                          borderRadius: '8px',
-                          border: '1px solid #d9d9d9',
-                          cursor: 'pointer'
+                          width: '40px', 
+                          height: '40px', 
+                          backgroundColor: brandInputs.yellowColor, 
+                          border: '1px solid var(--sds-color-border-default-default)', 
+                          borderRadius: 'var(--sds-size-radius-100)', 
+                          cursor: 'pointer' 
                         } as React.CSSProperties}
-                        onClick={() => document.getElementById('yellow-color')?.click()}
+                        onClick={() => document.getElementById('yellow-color-input')?.click()}
                       />
                       <input
-                        id="yellow-color"
+                        id="yellow-color-input"
                         type="color"
                         value={brandInputs.yellowColor}
                         onChange={(e) => handleInputChange('yellowColor', e.target.value)}
                         style={{ 
-                          position: 'absolute',
-                          top: 0,
-                          left: 0,
-                          width: '48px',
-                          height: '48px',
-                          opacity: 0,
-                          cursor: 'pointer'
-                        }}
+                          position: 'absolute', 
+                          top: 0, 
+                          left: 0, 
+                          width: '40px', 
+                          height: '40px', 
+                          opacity: 0, 
+                          cursor: 'pointer' 
+                        } as React.CSSProperties}
                       />
                     </div>
                     <input
                       type="text"
+                      placeholder="#e8b931"
                       value={brandInputs.yellowColor}
                       onChange={(e) => handleInputChange('yellowColor', e.target.value)}
                       className="sds-input"
-                      placeholder="#f59e0b"
+                      style={{ flex: '1 1 0%' } as React.CSSProperties}
                     />
                   </Flex>
-                </Flex>
 
-                {/* Red Accent */}
-                <Flex direction="column" gap="200">
-                  <Text style={{ fontWeight: 'var(--sds-typography-weight-medium)' } as React.CSSProperties}>
-                    Danger/Error Color
-                  </Text>
-                  <Flex direction="row" alignSecondary="center" gap="300" className="keep-row">
-                    <div style={{ position: 'relative' }}>
+                  {/* Danger Color */}
+                  <Flex direction="row" gap="300" alignSecondary="center" className="keep-row">
+                    <Text style={{ flex: '0 0 200px' } as React.CSSProperties}>Danger/Error Color</Text>
+                    <div style={{ position: 'relative' } as React.CSSProperties}>
                       <div 
-                        className="sds-color-preview"
+                        className="sds-color-preview" 
                         style={{ 
-                          width: '48px',
-                          height: '48px',
-                          backgroundColor: brandInputs.redColor,
-                          borderRadius: '8px',
-                          border: '1px solid #d9d9d9',
-                          cursor: 'pointer'
+                          width: '40px', 
+                          height: '40px', 
+                          backgroundColor: brandInputs.redColor, 
+                          border: '1px solid var(--sds-color-border-default-default)', 
+                          borderRadius: 'var(--sds-size-radius-100)', 
+                          cursor: 'pointer' 
                         } as React.CSSProperties}
-                        onClick={() => document.getElementById('red-color')?.click()}
+                        onClick={() => document.getElementById('red-color-input')?.click()}
                       />
                       <input
-                        id="red-color"
+                        id="red-color-input"
                         type="color"
                         value={brandInputs.redColor}
                         onChange={(e) => handleInputChange('redColor', e.target.value)}
                         style={{ 
-                          position: 'absolute',
-                          top: 0,
-                          left: 0,
-                          width: '48px',
-                          height: '48px',
-                          opacity: 0,
-                          cursor: 'pointer'
-                        }}
+                          position: 'absolute', 
+                          top: 0, 
+                          left: 0, 
+                          width: '40px', 
+                          height: '40px', 
+                          opacity: 0, 
+                          cursor: 'pointer' 
+                        } as React.CSSProperties}
                       />
                     </div>
                     <input
                       type="text"
+                      placeholder="#ec221f"
                       value={brandInputs.redColor}
                       onChange={(e) => handleInputChange('redColor', e.target.value)}
                       className="sds-input"
-                      placeholder="#ef4444"
+                      style={{ flex: '1 1 0%' } as React.CSSProperties}
                     />
                   </Flex>
                 </Flex>
-              </Flex>
-            </Flex>
+              </Section>
 
-            {/* Typography Section */}
-            <Flex 
-              direction="column" 
-              gap="400"
-              style={{
-                background: 'var(--sds-color-background-default-secondary)',
-                padding: 'var(--sds-size-space-600)',
-                borderRadius: 'var(--sds-size-radius-200)',
-                border: '1px solid var(--sds-color-border-default-default)'
-              } as React.CSSProperties}
-            >
-              <TextHeading>Typography</TextHeading>
-              <TextSubheading style={{ color: 'var(--sds-color-text-default-secondary)' } as React.CSSProperties}>
-                Set your brand font and base size. We'll generate a proportional type scale for your design system.
-              </TextSubheading>
-              
-              <Flex direction="column" gap="400">
-                {/* Font Family */}
-                <Flex direction="column" gap="200">
-                  <Text style={{ fontWeight: 'var(--sds-typography-weight-medium)' } as React.CSSProperties}>
-                    Font Family
-                  </Text>
-                  <input
-                    type="text"
-                    value={brandInputs.fontFamily}
-                    onChange={(e) => handleInputChange('fontFamily', e.target.value)}
-                    className="sds-input"
-                    placeholder="Inter, Roboto, Open Sans..."
-                  />
-                  <TextSubheading style={{ color: 'var(--sds-color-text-default-tertiary)' } as React.CSSProperties}>
-                    Example: "Roboto", "Open Sans", "Helvetica Neue"
-                  </TextSubheading>
-                </Flex>
+              {/* Typography System */}
+              <Section padding="600">
+                <TextHeading>Typography System</TextHeading>
+                <Flex direction="column" gap="400">
+                  <Flex direction="column" gap="300">
+                    <Text>Sans-serif Font Family</Text>
+                    <input
+                      type="text"
+                      placeholder="inter"
+                      value={brandInputs.fontFamilySans}
+                      onChange={(e) => handleInputChange('fontFamilySans', e.target.value)}
+                      className="sds-input"
+                    />
+                  </Flex>
 
-                {/* Base Font Size */}
-                <Flex direction="column" gap="200">
-                  <Text style={{ fontWeight: 'var(--sds-typography-weight-medium)' } as React.CSSProperties}>
-                    Base Font Size
-                  </Text>
-                  <Flex direction="column" alignSecondary="center" gap="300">
+                  <Flex direction="column" gap="300">
+                    <Text>Serif Font Family</Text>
+                    <input
+                      type="text"
+                      placeholder="noto serif"
+                      value={brandInputs.fontFamilySerif}
+                      onChange={(e) => handleInputChange('fontFamilySerif', e.target.value)}
+                      className="sds-input"
+                    />
+                  </Flex>
+
+                  <Flex direction="column" gap="300">
+                    <Text>Monospace Font Family</Text>
+                    <input
+                      type="text"
+                      placeholder="roboto mono"
+                      value={brandInputs.fontFamilyMono}
+                      onChange={(e) => handleInputChange('fontFamilyMono', e.target.value)}
+                      className="sds-input"
+                    />
+                  </Flex>
+
+                  <Flex direction="column" gap="300">
+                    <Text>Base Font Size (rem)</Text>
                     <input
                       type="number"
                       value={brandInputs.baseFontSize}
                       onChange={(e) => handleInputChange('baseFontSize', parseInt(e.target.value) || 16)}
                       className="sds-input"
-                      style={{ width: '80px' }}
-                      min="12"
+                      min="10"
                       max="24"
+                      step="1"
                     />
-                    <Text>px</Text>
                   </Flex>
-                  <TextSubheading style={{ color: 'var(--sds-color-text-default-tertiary)' } as React.CSSProperties}>
-                    Recommended: 14-18px for web applications
-                  </TextSubheading>
                 </Flex>
-              </Flex>
-            </Flex>
+              </Section>
 
-            {/* Actions */}
-            <Flex direction="column" alignPrimary="end" style={{ paddingTop: 'var(--sds-size-space-400)' } as React.CSSProperties}>
-              <Button size="medium" onClick={generatePalette}>
-                Generate Design System →
-              </Button>
+              {/* Typography Style Mapping */}
+              <Section padding="600">
+                <TextHeading>Typography Style Mapping</TextHeading>
+                <Text>Map each text style to one of your font families</Text>
+                <Flex direction="column" gap="400" style={{ width: '100%' } as React.CSSProperties}>
+                  <div style={{ width: '100%' } as React.CSSProperties}>
+                    <Flex direction="column" gap="300" style={{ width: '100%' } as React.CSSProperties}>
+                      {Object.entries(brandInputs.typographyMappings).map(([styleToken, currentMapping]) => (
+                        <Flex key={styleToken} direction="row" gap="300" alignSecondary="center" style={{ width: '100%' } as React.CSSProperties}>
+                          <Text style={{ flex: '1 1 0%' } as React.CSSProperties}>
+                            {styleToken.replace('sds-typography-', '').replace('-font-family', '')}
+                          </Text>
+                          <select
+                            value={currentMapping}
+                            onChange={(e) => handleTypographyMappingChange(
+                              styleToken as keyof BrandInputs['typographyMappings'], 
+                              e.target.value as 'sans' | 'serif' | 'mono'
+                            )}
+                            style={{ 
+                              padding: 'var(--sds-size-space-300)', 
+                              border: '1px solid var(--sds-color-border-default-default)', 
+                              borderRadius: 'var(--sds-size-radius-100)', 
+                              font: 'var(--sds-font-body-base)', 
+                              background: 'var(--sds-color-background-default-default)',
+                              flex: '0 0 120px'
+                            } as React.CSSProperties}
+                          >
+                            <option value="sans">Sans-serif</option>
+                            <option value="serif">Serif</option>
+                            <option value="mono">Monospace</option>
+                          </select>
+                        </Flex>
+                      ))}
+                    </Flex>
+                  </div>
+                </Flex>
+              </Section>
+
+              {/* Generate Button */}
+              <Flex direction="column" alignSecondary="center" gap="400">
+                <Button onClick={generatePalette}>Generate Design System</Button>
+              </Flex>
             </Flex>
           </Flex>
         </Section>
@@ -403,393 +638,90 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
   }
 
   if (step === 'preview') {
-    // Generate CSS custom properties from the generated palettes
-    const generatedCSSVars = generatedPalettes ? (() => {
-      const cssVars: Record<string, string> = {};
-      
-      // Brand primitive tokens
-      Object.entries(generatedPalettes.brand).forEach(([shade, color]) => {
-        cssVars[`--sds-color-brand-${shade}`] = color;
-      });
-      
-      // Green primitive tokens
-      Object.entries(generatedPalettes.green).forEach(([shade, color]) => {
-        cssVars[`--sds-color-green-${shade}`] = color;
-      });
-      
-      // Yellow primitive tokens
-      Object.entries(generatedPalettes.yellow).forEach(([shade, color]) => {
-        cssVars[`--sds-color-yellow-${shade}`] = color;
-      });
-      
-      // Red primitive tokens
-      Object.entries(generatedPalettes.red).forEach(([shade, color]) => {
-        cssVars[`--sds-color-red-${shade}`] = color;
-      });
-      
-      // Semantic tokens that reference the new primitives
-      cssVars['--sds-color-background-brand-default'] = `var(--sds-color-brand-800)`;
-      cssVars['--sds-color-background-brand-secondary'] = `var(--sds-color-brand-700)`;
-      cssVars['--sds-color-background-brand-tertiary'] = `var(--sds-color-brand-100)`;
-      cssVars['--sds-color-background-brand-default-hover'] = `var(--sds-color-brand-900)`;
-      cssVars['--sds-color-background-brand-secondary-hover'] = `var(--sds-color-brand-800)`;
-      
-      cssVars['--sds-color-text-brand-default'] = `var(--sds-color-brand-800)`;
-      cssVars['--sds-color-text-brand-secondary'] = `var(--sds-color-brand-700)`;
-      cssVars['--sds-color-text-brand-on-brand'] = `var(--sds-color-brand-100)`;
-      
-      cssVars['--sds-color-border-brand-default'] = `var(--sds-color-brand-800)`;
-      cssVars['--sds-color-border-brand-secondary'] = `var(--sds-color-brand-700)`;
-      cssVars['--sds-color-border-brand-default-hover'] = `var(--sds-color-brand-900)`;
-      
-      cssVars['--sds-color-icon-brand-default'] = `var(--sds-color-brand-800)`;
-      cssVars['--sds-color-icon-brand-secondary'] = `var(--sds-color-brand-700)`;
-      cssVars['--sds-color-icon-brand-on-brand'] = `var(--sds-color-brand-100)`;
-
-      // Other color semantic tokens
-      cssVars['--sds-color-background-positive-default'] = `var(--sds-color-green-600)`;
-      cssVars['--sds-color-text-positive-default'] = `var(--sds-color-green-700)`;
-      cssVars['--sds-color-border-positive-default'] = `var(--sds-color-green-600)`;
-      
-      cssVars['--sds-color-background-warning-default'] = `var(--sds-color-yellow-500)`;
-      cssVars['--sds-color-text-warning-default'] = `var(--sds-color-yellow-800)`;
-      cssVars['--sds-color-border-warning-default'] = `var(--sds-color-yellow-600)`;
-      
-      // Danger tokens - complete set for Button and Notification components
-      cssVars['--sds-color-background-danger-default'] = `var(--sds-color-red-600)`;
-      cssVars['--sds-color-background-danger-hover'] = `var(--sds-color-red-700)`;
-      cssVars['--sds-color-background-danger-tertiary'] = `var(--sds-color-red-100)`;
-      cssVars['--sds-color-background-danger-tertiary-hover'] = `var(--sds-color-red-200)`;
-      cssVars['--sds-color-text-danger-default'] = `var(--sds-color-red-700)`;
-      cssVars['--sds-color-text-danger-on-danger'] = `var(--sds-color-red-100)`;
-      cssVars['--sds-color-text-danger-on-danger-tertiary'] = `var(--sds-color-red-800)`;
-      cssVars['--sds-color-border-danger-default'] = `var(--sds-color-red-600)`;
-      cssVars['--sds-color-border-danger-secondary'] = `var(--sds-color-red-500)`;
-      cssVars['--sds-color-icon-danger-on-danger-tertiary'] = `var(--sds-color-red-700)`;
-
-      // Typography tokens
-      cssVars['--sds-typography-family-sans'] = `"${brandInputs.fontFamily}", sans-serif`;
-      const scale = brandInputs.baseFontSize / 16;
-      cssVars['--sds-typography-scale-01'] = `${0.75 * scale}rem`;
-      cssVars['--sds-typography-scale-02'] = `${0.875 * scale}rem`;
-      cssVars['--sds-typography-scale-03'] = `${1 * scale}rem`;
-      cssVars['--sds-typography-scale-04'] = `${1.25 * scale}rem`;
-      cssVars['--sds-typography-scale-05'] = `${1.5 * scale}rem`;
-      cssVars['--sds-typography-scale-06'] = `${2 * scale}rem`;
-      cssVars['--sds-typography-scale-07'] = `${2.5 * scale}rem`;
-      cssVars['--sds-typography-scale-08'] = `${3 * scale}rem`;
-      cssVars['--sds-typography-scale-09'] = `${4 * scale}rem`;
-      cssVars['--sds-typography-scale-10'] = `${4.5 * scale}rem`;
-      
-      return cssVars;
-    })() : {};
-
     return (
-      <div className="quick-generate-preview" style={generatedCSSVars as React.CSSProperties}>
+      <div className="quick-generate-preview">
         <Section padding="600">
           <Flex direction="column" gap="600" style={{ maxWidth: '1200px', margin: '0 auto' } as React.CSSProperties}>
             {/* Header */}
             <Flex direction="column" alignSecondary="center" gap="400">
               <Button variant="subtle" onClick={() => setStep('inputs')}>← Edit Inputs</Button>
-              <Flex direction="column" gap="100">
-                <TextHeading>Preview Your Design System</TextHeading>
-                <Text>See how your brand inputs create a complete design system</Text>
-              </Flex>
-            </Flex>
-
-            {/* Color Palettes */}
-            <Flex 
-              direction="column" 
-              gap="400"
-              style={{
-                background: 'var(--sds-color-background-default-secondary)',
-                padding: 'var(--sds-size-space-600)',
-                borderRadius: 'var(--sds-size-radius-200)',
-                border: '1px solid var(--sds-color-border-default-default)'
-              } as React.CSSProperties}
-            >
-              <TextHeading>Generated Color Palettes</TextHeading>
-              <TextSubheading style={{ color: 'var(--sds-color-text-default-secondary)' } as React.CSSProperties}>
-                OKLCH-based palettes with 10 perceptually uniform shades each
-              </TextSubheading>
-              
-              {generatedPalettes && (
-                <Flex direction="column" gap="400">
-                  {/* Brand Palette */}
-                  <Flex direction="column" gap="200">
-                    <Text style={{ fontWeight: 'var(--sds-typography-weight-medium)' } as React.CSSProperties}>
-                      Brand
-                    </Text>
-                    <Flex direction="column" gap="100">
-                      {Object.entries(generatedPalettes.brand).map(([shade, color]) => (
-                        <div
-                          key={shade}
-                          style={{ 
-                            width: 'var(--sds-size-space-1200)',
-                            height: 'var(--sds-size-space-1200)',
-                            backgroundColor: color,
-                            borderRadius: 'var(--sds-size-radius-100)',
-                            border: '1px solid var(--sds-color-border-default-secondary)',
-                            cursor: 'pointer',
-                            position: 'relative'
-                          } as React.CSSProperties}
-                          title={`brand-${shade}: ${color}`}
-                        />
-                      ))}
-                    </Flex>
-                  </Flex>
-
-                  {/* Success Palette */}
-                  <Flex direction="column" gap="200">
-                    <Text style={{ fontWeight: 'var(--sds-typography-weight-medium)' } as React.CSSProperties}>
-                      Success/Positive
-                    </Text>
-                    <Flex direction="column" gap="100">
-                      {Object.entries(generatedPalettes.green).map(([shade, color]) => (
-                        <div
-                          key={shade}
-                          style={{ 
-                            width: 'var(--sds-size-space-1200)',
-                            height: 'var(--sds-size-space-1200)',
-                            backgroundColor: color,
-                            borderRadius: 'var(--sds-size-radius-100)',
-                            border: '1px solid var(--sds-color-border-default-secondary)',
-                            cursor: 'pointer'
-                          } as React.CSSProperties}
-                          title={`green-${shade}: ${color}`}
-                        />
-                      ))}
-                    </Flex>
-                  </Flex>
-
-                  {/* Warning Palette */}
-                  <Flex direction="column" gap="200">
-                    <Text style={{ fontWeight: 'var(--sds-typography-weight-medium)' } as React.CSSProperties}>
-                      Warning/Caution
-                    </Text>
-                    <Flex direction="column" gap="100">
-                      {Object.entries(generatedPalettes.yellow).map(([shade, color]) => (
-                        <div
-                          key={shade}
-                          style={{ 
-                            width: 'var(--sds-size-space-1200)',
-                            height: 'var(--sds-size-space-1200)',
-                            backgroundColor: color,
-                            borderRadius: 'var(--sds-size-radius-100)',
-                            border: '1px solid var(--sds-color-border-default-secondary)',
-                            cursor: 'pointer'
-                          } as React.CSSProperties}
-                          title={`yellow-${shade}: ${color}`}
-                        />
-                      ))}
-                    </Flex>
-                  </Flex>
-
-                  {/* Danger Palette */}
-                  <Flex direction="column" gap="200">
-                    <Text style={{ fontWeight: 'var(--sds-typography-weight-medium)' } as React.CSSProperties}>
-                      Danger/Error
-                    </Text>
-                    <Flex direction="column" gap="100">
-                      {Object.entries(generatedPalettes.red).map(([shade, color]) => (
-                        <div
-                          key={shade}
-                          style={{ 
-                            width: 'var(--sds-size-space-1200)',
-                            height: 'var(--sds-size-space-1200)',
-                            backgroundColor: color,
-                            borderRadius: 'var(--sds-size-radius-100)',
-                            border: '1px solid var(--sds-color-border-default-secondary)',
-                            cursor: 'pointer'
-                          } as React.CSSProperties}
-                          title={`red-${shade}: ${color}`}
-                        />
-                      ))}
-                    </Flex>
-                  </Flex>
-                </Flex>
-              )}
+              <TextHeading>Your Generated Design System</TextHeading>
+              <TextSubheading>Preview your components with the new design tokens</TextSubheading>
             </Flex>
 
             {/* Component Preview */}
-            <Flex 
-              direction="column" 
-              gap="400"
-              style={{
-                background: 'var(--sds-color-background-default-default)',
-                padding: 'var(--sds-size-space-600)',
-                borderRadius: 'var(--sds-size-radius-200)',
-                border: '1px solid var(--sds-color-border-default-default)'
-              } as React.CSSProperties}
-            >
-              <TextHeading>Component Preview</TextHeading>
-              <TextSubheading style={{ color: 'var(--sds-color-text-default-secondary)' } as React.CSSProperties}>
-                See your design system applied to core components with proper semantic token mapping
-              </TextSubheading>
-              
-              <Flex direction="column" gap="600">
-                {/* Buttons - same as ComponentPreview primitives */}
-                <Section padding="800">
-                  <Flex direction="column" gap="600">
-                    <TextHeading>Buttons</TextHeading>
-                    
-                    <Flex direction="column" gap="400">
-                      <Text>Button Variants with Your Brand Colors</Text>
-                      <Flex gap="400" wrap alignPrimary="start">
-                        <Button variant="primary" size="medium">Primary (Brand)</Button>
-                        <Button variant="neutral" size="medium">Neutral</Button>
-                        <Button variant="subtle" size="medium">Subtle</Button>
-                        <Button variant="danger-primary" size="medium">Danger Primary (Red)</Button>
-                        <Button variant="danger-subtle" size="medium">Danger Subtle</Button>
-                      </Flex>
-                    </Flex>
+            <Flex direction="column" gap="600">
+              {/* Buttons */}
+              <Section padding="600">
+                <TextHeading>Buttons</TextHeading>
+                <Flex direction="column" gap="400">
+                  <Flex direction="row" gap="300" className="keep-row">
+                    <Button variant="primary">Brand Primary</Button>
+                    <Button variant="neutral">Neutral</Button>
+                    <Button variant="subtle">Subtle</Button>
                   </Flex>
-                </Section>
-
-                {/* Typography Preview */}
-                <Flex direction="column" gap="300">
-                  <Text style={{ fontWeight: 'var(--sds-typography-weight-medium)' } as React.CSSProperties}>
-                    Typography Scale
-                  </Text>
-                  <Flex direction="column" gap="200">
-                    <div style={{ 
-                      font: `var(--sds-typography-title-page-font-weight) var(--sds-typography-title-page-size-base) "${brandInputs.fontFamily}", sans-serif`,
-                      color: 'var(--sds-color-text-default-default)'
-                    } as React.CSSProperties}>
-                      Page Title ({brandInputs.fontFamily})
-                    </div>
-                    <div style={{ 
-                      font: `var(--sds-typography-heading-font-weight) var(--sds-typography-heading-size-base) "${brandInputs.fontFamily}", sans-serif`,
-                      color: 'var(--sds-color-text-default-default)'
-                    } as React.CSSProperties}>
-                      Section Heading
-                    </div>
-                    <div style={{ 
-                      font: `var(--sds-typography-body-font-weight-regular) var(--sds-typography-body-size-medium) "${brandInputs.fontFamily}", sans-serif`,
-                      color: 'var(--sds-color-text-default-default)'
-                    } as React.CSSProperties}>
-                      Body text using your custom font at {brandInputs.baseFontSize}px base size
-                    </div>
+                  <Flex direction="row" gap="300" className="keep-row">
+                    <Button variant="danger-primary">Danger Primary</Button>
+                    <Button variant="danger-subtle">Danger Subtle</Button>
                   </Flex>
                 </Flex>
+              </Section>
 
-                {/* Notifications - same as ComponentPreview primitives */}
-                <Section padding="800" variant="neutral">
-                  <Flex direction="column" gap="600">
-                    <TextHeading>Notifications & Feedback</TextHeading>
-                    <Text>See how your brand colors are applied to notification components</Text>
-                    
-                    <Flex direction="column" gap="400" style={{ maxWidth: '500px' }}>
-                      <Notification variant="message" icon={<IconInfo size="20" />} isDismissible>
-                        <TextStrong>Brand Information</TextStrong>
-                        <Text>This notification uses your brand colors with semantic token mapping.</Text>
-                        <Button size="small">Take Action</Button>
-                      </Notification>
-                      <Notification variant="alert" icon={<IconAlertCircle size="20" />} isDismissible>
-                        <TextStrong>Important Alert</TextStrong>
-                        <Text>Your custom design system applies to all alert states automatically.</Text>
-                      </Notification>
-                    </Flex>
+              {/* Notifications */}
+              <Section padding="600">
+                <TextHeading>Notifications</TextHeading>
+                <Flex direction="column" gap="400">
+                  <Notification variant="message" icon={<IconInfo />}>
+                    This is an informational notification with your custom brand colors.
+                  </Notification>
+                  <Notification variant="message" icon={<IconInfo />}>
+                    Success! Your design system has been generated successfully.
+                  </Notification>
+                  <Notification variant="alert" icon={<IconAlertCircle />}>
+                    Alert: This notification uses your custom danger/warning colors.
+                  </Notification>
+                </Flex>
+              </Section>
+
+              {/* Form Elements */}
+              <Section padding="600">
+                <TextHeading>Form Elements</TextHeading>
+                <Flex direction="column" gap="400">
+                  <Input placeholder="Sample input with custom styling" />
+                  <Textarea placeholder="Sample textarea with your typography" />
+                  <SwitchGroup>
+                    <SwitchField label="Enable custom theme" />
+                  </SwitchGroup>
+                  <CheckboxGroup>
+                    <CheckboxField label="Checkbox with custom styling" />
+                  </CheckboxGroup>
+                </Flex>
+              </Section>
+
+              {/* Tags and Other Elements */}
+              <Section padding="600">
+                <TextHeading>Tags & Elements</TextHeading>
+                <Flex direction="column" gap="400">
+                  <Flex direction="row" gap="300" className="keep-row">
+                    <Tag variant="primary">Primary Tag</Tag>
+                    <Tag variant="secondary">Secondary Tag</Tag>
+                    <Tag variant="primary">Another Tag</Tag>
                   </Flex>
-                </Section>
-
-                {/* Tags & Data Display */}
-                <Section padding="800">
-                  <Flex direction="column" gap="600">
-                    <TextHeading>Tags & Data Display</TextHeading>
-                    <Text>See how your color palettes apply to tag components</Text>
-                    
-                    <Flex direction="column" gap="400">
-                      <Text>Tag Schemes</Text>
-                      <Flex gap="300" wrap>
-                        <Tag scheme="neutral">Neutral</Tag>
-                        <Tag scheme="brand">Brand ({brandInputs.mainColor})</Tag>
-                        <Tag scheme="positive">Success ({brandInputs.greenColor})</Tag>
-                        <Tag scheme="warning">Warning ({brandInputs.yellowColor})</Tag>
-                        <Tag scheme="danger">Error ({brandInputs.redColor})</Tag>
-                      </Flex>
-                    </Flex>
-
-                    <Flex direction="column" gap="400">
-                      <Text>Avatars</Text>
-                      <Flex gap="400" alignPrimary="start">
-                        <Avatar size="small" />
-                        <Avatar size="medium" />
-                        <Avatar size="large" />
-                      </Flex>
-                    </Flex>
-
-                    <Flex direction="column" gap="400">
-                      <Text>Links</Text>
-                      <Flex gap="400" direction="column" alignSecondary="start">
-                        <Link href="#">Primary Link (uses brand colors)</Link>
-                        <Link href="#">Secondary Link</Link>
-                        <Link href="https://example.com">External Link</Link>
-                      </Flex>
-                    </Flex>
+                  <Flex direction="row" gap="300" alignSecondary="center" className="keep-row">
+                    <Avatar size="medium" />
+                    <Link href="#">Custom link styling</Link>
                   </Flex>
-                </Section>
-
-                {/* Form Controls */}
-                <Section padding="800" variant="stroke">
-                  <Flex direction="column" gap="600">
-                    <TextHeading>Form Controls</TextHeading>
-                    <Text>Interactive elements with your custom typography ({brandInputs.fontFamily})</Text>
-                    
-                    <Flex gap="800" wrap>
-                      <Flex direction="column" gap="400" style={{ flex: '1', minWidth: '300px' }}>
-                        <Text>Text Inputs</Text>
-                        <Input placeholder={`Enter text in ${brandInputs.fontFamily}`} />
-                        <Input placeholder="Email address" type="email" />
-                        <Textarea placeholder="Your message here..." />
-                      </Flex>
-
-                      <Flex direction="column" gap="400" style={{ flex: '1', minWidth: '300px' }}>
-                        <Text>Selection Controls</Text>
-                        <Select>
-                          <option>Choose an option</option>
-                          <option>Option 1</option>
-                          <option>Option 2</option>
-                          <option>Option 3</option>
-                        </Select>
-                        
-                        <CheckboxGroup>
-                          <CheckboxField value="terms">Accept terms and conditions</CheckboxField>
-                          <CheckboxField value="newsletter" defaultSelected>Subscribe to newsletter</CheckboxField>
-                        </CheckboxGroup>
-                        
-                        <SwitchGroup>
-                          <SwitchField>Enable notifications</SwitchField>
-                          <SwitchField defaultSelected>Dark mode</SwitchField>
-                        </SwitchGroup>
-                      </Flex>
-                    </Flex>
-                  </Flex>
-                </Section>
-              </Flex>
+                </Flex>
+              </Section>
             </Flex>
 
-            {/* Actions */}
-            <Flex 
-              direction="column"
-              alignSecondary="center" 
-              gap="300"
-              style={{ paddingTop: 'var(--sds-size-space-400)' } as React.CSSProperties}
-            >
-              <TextSubheading style={{ color: 'var(--sds-color-text-default-secondary)' } as React.CSSProperties}>
-                Ready to use in Figma and code
-              </TextSubheading>
-              <ButtonGroup align="center">
-                <Button variant="subtle" onClick={exportCSS}>
-                  Export CSS
-                </Button>
-                <Button variant="subtle" onClick={exportForFigma}>
-                  Export for Figma
-                </Button>
-                <Button onClick={() => setStep('complete')}>
-                  Complete Setup →
-                </Button>
-              </ButtonGroup>
+            {/* Export Actions */}
+            <Flex direction="column" alignSecondary="center" gap="400">
+              <Flex direction="row" gap="300" className="keep-row">
+                <Button onClick={exportCSS}>Export CSS</Button>
+                <Button onClick={exportForFigma}>Export for Figma</Button>
+              </Flex>
+              <Button variant="brand-primary" onClick={() => setStep('complete')}>Complete Setup</Button>
             </Flex>
           </Flex>
         </Section>
@@ -797,7 +729,31 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
     );
   }
 
-  return null;
+  // Complete step
+  return (
+    <div className="quick-generate-complete">
+      <Section padding="600">
+        <Flex direction="column" gap="600" alignSecondary="center" style={{ maxWidth: '800px', margin: '0 auto' } as React.CSSProperties}>
+          <TextHeading>🎉 Design System Generated!</TextHeading>
+          <TextSubheading>Your custom design system is ready to use</TextSubheading>
+          
+          <Flex direction="column" gap="400">
+            <Text>You can now:</Text>
+            <Flex direction="column" gap="200">
+              <Text>• Import the generated tokens into Figma</Text>
+              <Text>• Use the CSS file in your web projects</Text>
+              <Text>• Customize further with the full editor</Text>
+            </Flex>
+          </Flex>
+
+          <Flex direction="row" gap="300" className="keep-row">
+            <Button onClick={() => setStep('preview')}>← Back to Preview</Button>
+            <Button variant="brand-primary" onClick={onBack}>Start Over</Button>
+          </Flex>
+        </Flex>
+      </Section>
+    </div>
+  );
 };
 
 export default QuickGenerateWizard;
