@@ -971,14 +971,48 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
               <Section padding="600">
                 <TextHeading>Tags & Elements</TextHeading>
                 <Flex direction="column" gap="400">
-                  <Flex direction="row" gap="300" className="keep-row">
-                    <Tag variant="primary">Primary Tag</Tag>
-                    <Tag variant="secondary">Secondary Tag</Tag>
-                    <Tag variant="primary">Another Tag</Tag>
+                  {/* Tag Primary Variants */}
+                  <Flex direction="column" gap="200">
+                    <TextSubheading>Tag Primary Variants</TextSubheading>
+                    <Flex direction="row" gap="300" className="keep-row">
+                      <Tag scheme="brand" variant="primary">Brand Primary</Tag>
+                      <Tag scheme="danger" variant="primary">Danger Primary</Tag>
+                      <Tag scheme="positive" variant="primary">Positive Primary</Tag>
+                      <Tag scheme="warning" variant="primary">Warning Primary</Tag>
+                      <Tag scheme="neutral" variant="primary">Neutral Primary</Tag>
+                    </Flex>
                   </Flex>
-                  <Flex direction="row" gap="300" alignSecondary="center" className="keep-row">
-                    <Avatar size="medium" />
-                    <Link href="#">Custom link styling</Link>
+
+                  {/* Tag Secondary Variants */}
+                  <Flex direction="column" gap="200">
+                    <TextSubheading>Tag Secondary Variants</TextSubheading>
+                    <Flex direction="row" gap="300" className="keep-row">
+                      <Tag scheme="brand" variant="secondary">Brand Secondary</Tag>
+                      <Tag scheme="danger" variant="secondary">Danger Secondary</Tag>
+                      <Tag scheme="positive" variant="secondary">Positive Secondary</Tag>
+                      <Tag scheme="warning" variant="secondary">Warning Secondary</Tag>
+                      <Tag scheme="neutral" variant="secondary">Neutral Secondary</Tag>
+                    </Flex>
+                  </Flex>
+
+                  {/* Removable Tags */}
+                  <Flex direction="column" gap="200">
+                    <TextSubheading>Removable Tags</TextSubheading>
+                    <Flex direction="row" gap="300" className="keep-row">
+                      <Tag scheme="brand" variant="primary" onRemove={() => {}}>Brand Removable</Tag>
+                      <Tag scheme="danger" variant="secondary" onRemove={() => {}}>Danger Removable</Tag>
+                      <Tag scheme="positive" variant="primary" onRemove={() => {}}>Positive Removable</Tag>
+                      <Tag scheme="warning" variant="secondary" onRemove={() => {}}>Warning Removable</Tag>
+                    </Flex>
+                  </Flex>
+
+                  {/* Other Elements */}
+                  <Flex direction="column" gap="200">
+                    <TextSubheading>Other Elements</TextSubheading>
+                    <Flex direction="row" gap="300" alignSecondary="center" className="keep-row">
+                      <Avatar size="medium" />
+                      <Link href="#">Custom link styling</Link>
+                    </Flex>
                   </Flex>
                 </Flex>
               </Section>
