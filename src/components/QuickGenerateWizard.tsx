@@ -9,11 +9,20 @@ import {
   Notification,
   Tag,
   Input,
+  InputField,
   Textarea,
+  TextareaField,
   SwitchField,
   SwitchGroup,
   CheckboxField,
   CheckboxGroup,
+  RadioField,
+  RadioGroup,
+  Select,
+  SelectField,
+  SelectItem,
+  Fieldset,
+  Legend,
   Avatar,
   Link
 } from '../../figma-sds/src/ui/primitives';
@@ -600,7 +609,7 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
     return (
       <div className="quick-generate-wizard">
         <Section padding="600">
-          <Flex direction="column" gap="600" style={{ maxWidth: '1200px', margin: '0 auto' } as React.CSSProperties}>
+          <Flex direction="column" gap="600" style={{ maxWidth: '800px', margin: '0 auto' } as React.CSSProperties}>
             {/* Header */}
             <Flex direction="column" alignSecondary="center" gap="400">
               <Button variant="subtle" onClick={onBack}>← Back to Mode Selection</Button>
@@ -868,25 +877,19 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
                           <Text style={{ flex: '1 1 0%' } as React.CSSProperties}>
                             {styleToken.replace('sds-typography-', '').replace('-font-family', '')}
                           </Text>
-                          <select
-                            value={currentMapping}
-                            onChange={(e) => handleTypographyMappingChange(
-                              styleToken as keyof BrandInputs['typographyMappings'], 
-                              e.target.value as 'sans' | 'serif' | 'mono'
-                            )}
-                            style={{ 
-                              padding: 'var(--sds-size-space-300)', 
-                              border: '1px solid var(--sds-color-border-default-default)', 
-                              borderRadius: 'var(--sds-size-radius-100)', 
-                              font: 'var(--sds-font-body-base)', 
-                              background: 'var(--sds-color-background-default-default)',
-                              flex: '0 0 120px'
-                            } as React.CSSProperties}
-                          >
-                            <option value="sans">Sans-serif</option>
-                            <option value="serif">Serif</option>
-                            <option value="mono">Monospace</option>
-                          </select>
+                          <div style={{ width: '140px', flexShrink: 0 } as React.CSSProperties}>
+                            <SelectField
+                              selectedKey={currentMapping}
+                              onSelectionChange={(value) => handleTypographyMappingChange(
+                                styleToken as keyof BrandInputs['typographyMappings'], 
+                                value as 'sans' | 'serif' | 'mono'
+                              )}
+                            >
+                              <SelectItem id="sans">Sans-serif</SelectItem>
+                              <SelectItem id="serif">Serif</SelectItem>
+                              <SelectItem id="mono">Monospace</SelectItem>
+                            </SelectField>
+                          </div>
                         </Flex>
                       ))}
                     </Flex>
@@ -909,7 +912,7 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
     return (
       <div className="quick-generate-preview">
         <Section padding="600">
-          <Flex direction="column" gap="600" style={{ maxWidth: '1200px', margin: '0 auto' } as React.CSSProperties}>
+          <Flex direction="column" gap="600" style={{ maxWidth: '800px', margin: '0 auto' } as React.CSSProperties}>
             {/* Header */}
             <Flex direction="column" alignSecondary="center" gap="400">
               <Button variant="subtle" onClick={() => setStep('inputs')}>← Edit Inputs</Button>
@@ -920,7 +923,7 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
             {/* Component Preview */}
             <Flex direction="column" gap="600">
               {/* Buttons */}
-              <Section padding="600">
+              <Section padding="600" variant="stroke">
                 <TextHeading>Buttons</TextHeading>
                 <Flex direction="column" gap="400">
                   <Flex direction="row" gap="300" className="keep-row">
@@ -936,7 +939,7 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
               </Section>
 
               {/* Notifications */}
-              <Section padding="600">
+              <Section padding="600" variant="stroke">
                 <TextHeading>Notifications</TextHeading>
                 <Flex direction="column" gap="400">
                   <Notification variant="message" isDismissible icon={<IconInfo size="20" />}>
@@ -953,22 +956,69 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
               </Section>
 
               {/* Form Elements */}
-              <Section padding="600">
+              <Section padding="600" variant="stroke">
                 <TextHeading>Form Elements</TextHeading>
                 <Flex direction="column" gap="400">
-                  <Input placeholder="Sample input with custom styling" />
-                  <Textarea placeholder="Sample textarea with your typography" />
-                  <SwitchGroup>
-                    <SwitchField label="Enable custom theme" />
-                  </SwitchGroup>
-                  <CheckboxGroup>
-                    <CheckboxField label="Checkbox with custom styling" />
-                  </CheckboxGroup>
+                  {/* Input Fields */}
+                  <Flex direction="column" gap="200">
+                    <TextSubheading>Input Fields</TextSubheading>
+                    <Flex direction="column" gap="300">
+                      <InputField 
+                        label="Email Address" 
+                        placeholder="Enter your email" 
+                        description="We'll use this to send you updates"
+                        type="email"
+                      />
+                      <InputField 
+                        label="Password" 
+                        placeholder="Enter your password" 
+                        type="password"
+                        isRequired
+                      />
+                      <TextareaField 
+                        label="Comments" 
+                        placeholder="Share your thoughts..." 
+                        description="Optional feedback about your experience"
+                      />
+                    </Flex>
+                  </Flex>
+
+                  {/* Selection Controls */}
+                  <Flex direction="column" gap="200">
+                    <TextSubheading>Selection Controls</TextSubheading>
+                    <Flex direction="column" gap="300">
+                      <Fieldset>
+                        <Legend>Notification Preference</Legend>
+                        <Text>Choose how you'd like to receive updates</Text>
+                        <RadioGroup>
+                          <RadioField value="email" label="Email notifications" />
+                          <RadioField value="sms" label="SMS notifications" />
+                          <RadioField value="none" label="No notifications" />
+                        </RadioGroup>
+                      </Fieldset>
+                      
+                      <CheckboxGroup>
+                        <CheckboxField value="newsletter" label="Subscribe to newsletter" defaultSelected />
+                        <CheckboxField value="2fa" label="Enable two-factor authentication" />
+                        <CheckboxField value="remember" label="Remember my preferences" />
+                      </CheckboxGroup>
+                    </Flex>
+                  </Flex>
+
+                  {/* Switches and Toggles */}
+                  <Flex direction="column" gap="200">
+                    <TextSubheading>Switches & Toggles</TextSubheading>
+                    <SwitchGroup>
+                      <SwitchField label="Dark mode" />
+                      <SwitchField label="Email notifications" />
+                      <SwitchField label="Auto-save" />
+                    </SwitchGroup>
+                  </Flex>
                 </Flex>
               </Section>
 
               {/* Tags and Other Elements */}
-              <Section padding="600">
+              <Section padding="600" variant="stroke">
                 <TextHeading>Tags & Elements</TextHeading>
                 <Flex direction="column" gap="400">
                   {/* Tag Primary Variants */}
@@ -1003,15 +1053,6 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
                       <Tag scheme="danger" variant="secondary" onRemove={() => {}}>Danger Removable</Tag>
                       <Tag scheme="positive" variant="primary" onRemove={() => {}}>Positive Removable</Tag>
                       <Tag scheme="warning" variant="secondary" onRemove={() => {}}>Warning Removable</Tag>
-                    </Flex>
-                  </Flex>
-
-                  {/* Other Elements */}
-                  <Flex direction="column" gap="200">
-                    <TextSubheading>Other Elements</TextSubheading>
-                    <Flex direction="row" gap="300" alignSecondary="center" className="keep-row">
-                      <Avatar size="medium" />
-                      <Link href="#">Custom link styling</Link>
                     </Flex>
                   </Flex>
                 </Flex>

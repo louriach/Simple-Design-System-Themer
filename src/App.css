@@ -1765,6 +1765,22 @@
   flex-direction: row !important;
 }
 
+/* Add borders to all sections and margin under titles */
+.quick-generate-wizard .section,
+.quick-generate-preview .section {
+  border: 1px solid var(--sds-color-border-default-default) !important;
+  border-radius: var(--sds-size-radius-200) !important;
+}
+
+.quick-generate-wizard .section h1,
+.quick-generate-wizard .section h2,
+.quick-generate-wizard .section h3,
+.quick-generate-preview .section h1,
+.quick-generate-preview .section h2,
+.quick-generate-preview .section h3 {
+  margin-bottom: var(--sds-size-space-400) !important;
+}
+
 /* Quick Generate Form Inputs */
 .quick-generate-wizard input[type="color"] {
   position: absolute;
