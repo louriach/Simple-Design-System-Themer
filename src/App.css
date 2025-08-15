@@ -1753,6 +1753,18 @@
   background: var(--sds-color-background-default-default, #ffffff);
 }
 
+/* Force all Flex components in Quick Generate to use column direction */
+.quick-generate-wizard .flex,
+.quick-generate-preview .flex {
+  flex-direction: column !important;
+}
+
+/* Exception for very specific cases where row might be needed */
+.quick-generate-wizard .flex.keep-row,
+.quick-generate-preview .flex.keep-row {
+  flex-direction: row !important;
+}
+
 /* Quick Generate Form Inputs */
 .quick-generate-wizard input[type="color"] {
   position: absolute;

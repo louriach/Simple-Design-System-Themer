@@ -830,23 +830,23 @@ async function createBackup() {
         foundCount++;
         usedCollectionIds.add(variable.variableCollectionId);
         
-        const variableData = {
+      const variableData = {
           cssName: cssName, // Store CSS name for easier restoration
-          id: variable.id,
-          name: variable.name,
-          description: variable.description,
-          resolvedType: variable.resolvedType,
-          variableCollectionId: variable.variableCollectionId,
-          values: {}
-        };
+        id: variable.id,
+        name: variable.name,
+        description: variable.description,
+        resolvedType: variable.resolvedType,
+        variableCollectionId: variable.variableCollectionId,
+        values: {}
+      };
+      
+      // Store values for each mode
+      const allModes = Object.keys(variable.valuesByMode);
+      for (const modeId of allModes) {
+        const value = variable.valuesByMode[modeId];
         
-        // Store values for each mode
-        const allModes = Object.keys(variable.valuesByMode);
-        for (const modeId of allModes) {
-          const value = variable.valuesByMode[modeId];
-          
-          // Handle different value types
-          if (value && typeof value === 'object' && value.type === 'VARIABLE_ALIAS') {
+        // Handle different value types
+        if (value && typeof value === 'object' && value.type === 'VARIABLE_ALIAS') {
             // Enhanced alias handling - store CSS name if possible
             let referencedCssName = null;
             for (const [refCssName, refMapping] of Object.entries(SDS_VARIABLE_MAPPING)) {
@@ -856,25 +856,25 @@ async function createBackup() {
               }
             }
             
-            variableData.values[modeId] = {
-              type: 'VARIABLE_ALIAS',
+          variableData.values[modeId] = {
+            type: 'VARIABLE_ALIAS',
               id: value.id,
               cssName: referencedCssName // Store CSS name for easier restoration
-            };
-          } else {
-            // Store direct values (colors, numbers, strings)
-            variableData.values[modeId] = value;
-          }
+          };
+        } else {
+          // Store direct values (colors, numbers, strings)
+          variableData.values[modeId] = value;
         }
-        
-        backup.variables[variable.id] = variableData;
-        
-        results.push({
+      }
+      
+      backup.variables[variable.id] = variableData;
+      
+      results.push({
           tokenName: cssName,
-          success: true,
-          message: 'Backed up ' + allModes.length + ' mode(s)'
-        });
-        
+        success: true,
+        message: 'Backed up ' + allModes.length + ' mode(s)'
+      });
+      
       } else {
         missingCount++;
         console.log('⚠️ SDS variable not found:', cssName, '(ID:', mapping.figmaId + ')');
@@ -1063,7 +1063,7 @@ async function restoreBackup() {
             currentVariable.setValueForMode(modeId, aliasValue);
           } else {
             // Direct value restoration (colors, numbers, strings)
-            currentVariable.setValueForMode(modeId, backupValue);
+          currentVariable.setValueForMode(modeId, backupValue);
           }
           modeSuccessCount++;
         } catch (modeError) {

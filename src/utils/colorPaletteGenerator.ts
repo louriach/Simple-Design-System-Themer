@@ -145,6 +145,55 @@ export function generateCSSFromPalettes(
   css.push(`  --sds-typography-scale-08: ${3 * scale}rem;`);
   css.push(`  --sds-typography-scale-09: ${4 * scale}rem;`);
   css.push(`  --sds-typography-scale-10: ${4.5 * scale}rem;`);
+
+  // Semantic tokens that reference the primitives
+  css.push('');
+  css.push('  /* Brand semantic tokens */');
+  css.push(`  --sds-color-background-brand-default: var(--sds-color-brand-800);`);
+  css.push(`  --sds-color-background-brand-secondary: var(--sds-color-brand-700);`);
+  css.push(`  --sds-color-background-brand-tertiary: var(--sds-color-brand-100);`);
+  css.push(`  --sds-color-background-brand-default-hover: var(--sds-color-brand-900);`);
+  css.push(`  --sds-color-background-brand-secondary-hover: var(--sds-color-brand-800);`);
+  
+  css.push(`  --sds-color-text-brand-default: var(--sds-color-brand-800);`);
+  css.push(`  --sds-color-text-brand-secondary: var(--sds-color-brand-700);`);
+  css.push(`  --sds-color-text-brand-on-brand: var(--sds-color-brand-100);`);
+  
+  css.push(`  --sds-color-border-brand-default: var(--sds-color-brand-800);`);
+  css.push(`  --sds-color-border-brand-secondary: var(--sds-color-brand-700);`);
+  css.push(`  --sds-color-border-brand-default-hover: var(--sds-color-brand-900);`);
+  
+  css.push(`  --sds-color-icon-brand-default: var(--sds-color-brand-800);`);
+  css.push(`  --sds-color-icon-brand-secondary: var(--sds-color-brand-700);`);
+  css.push(`  --sds-color-icon-brand-on-brand: var(--sds-color-brand-100);`);
+
+  // Positive/Success semantic tokens
+  css.push('');
+  css.push('  /* Positive/Success semantic tokens */');
+  css.push(`  --sds-color-background-positive-default: var(--sds-color-green-600);`);
+  css.push(`  --sds-color-text-positive-default: var(--sds-color-green-700);`);
+  css.push(`  --sds-color-border-positive-default: var(--sds-color-green-600);`);
+  
+  // Warning semantic tokens
+  css.push('');
+  css.push('  /* Warning semantic tokens */');
+  css.push(`  --sds-color-background-warning-default: var(--sds-color-yellow-500);`);
+  css.push(`  --sds-color-text-warning-default: var(--sds-color-yellow-800);`);
+  css.push(`  --sds-color-border-warning-default: var(--sds-color-yellow-600);`);
+  
+  // Danger semantic tokens
+  css.push('');
+  css.push('  /* Danger semantic tokens - complete set for Button and Notification components */');
+  css.push(`  --sds-color-background-danger-default: var(--sds-color-red-600);`);
+  css.push(`  --sds-color-background-danger-hover: var(--sds-color-red-700);`);
+  css.push(`  --sds-color-background-danger-tertiary: var(--sds-color-red-100);`);
+  css.push(`  --sds-color-background-danger-tertiary-hover: var(--sds-color-red-200);`);
+  css.push(`  --sds-color-text-danger-default: var(--sds-color-red-700);`);
+  css.push(`  --sds-color-text-danger-on-danger: var(--sds-color-red-100);`);
+  css.push(`  --sds-color-text-danger-on-danger-tertiary: var(--sds-color-red-800);`);
+  css.push(`  --sds-color-border-danger-default: var(--sds-color-red-600);`);
+  css.push(`  --sds-color-border-danger-secondary: var(--sds-color-red-500);`);
+  css.push(`  --sds-color-icon-danger-on-danger-tertiary: var(--sds-color-red-700);`);
   
   css.push('}');
   
@@ -229,6 +278,66 @@ export function generateTokenExport(
       type: 'size',
       collection: 'Typography Primitives',
       isPrimitive: true
+    };
+  });
+
+  // Add semantic tokens that reference the brand primitives
+  // These are the downstream effects that should update when brand colors change
+  const semanticTokens = {
+    // Background semantic tokens
+    'sds-color-background-brand-default': `var(--sds-color-brand-800)`,
+    'sds-color-background-brand-secondary': `var(--sds-color-brand-700)`,
+    'sds-color-background-brand-tertiary': `var(--sds-color-brand-100)`,
+    'sds-color-background-brand-default-hover': `var(--sds-color-brand-900)`,
+    'sds-color-background-brand-secondary-hover': `var(--sds-color-brand-800)`,
+    
+    // Text semantic tokens  
+    'sds-color-text-brand-default': `var(--sds-color-brand-800)`,
+    'sds-color-text-brand-secondary': `var(--sds-color-brand-700)`,
+    'sds-color-text-brand-on-brand': `var(--sds-color-brand-100)`,
+    
+    // Border semantic tokens
+    'sds-color-border-brand-default': `var(--sds-color-brand-800)`,
+    'sds-color-border-brand-secondary': `var(--sds-color-brand-700)`,
+    'sds-color-border-brand-default-hover': `var(--sds-color-brand-900)`,
+    
+    // Icon semantic tokens
+    'sds-color-icon-brand-default': `var(--sds-color-brand-800)`,
+    'sds-color-icon-brand-secondary': `var(--sds-color-brand-700)`,
+    'sds-color-icon-brand-on-brand': `var(--sds-color-brand-100)`,
+
+    // Similar patterns for other colors (green, yellow, red)
+    'sds-color-background-positive-default': `var(--sds-color-green-600)`,
+    'sds-color-text-positive-default': `var(--sds-color-green-700)`,
+    'sds-color-border-positive-default': `var(--sds-color-green-600)`,
+    
+    'sds-color-background-warning-default': `var(--sds-color-yellow-500)`,
+    'sds-color-text-warning-default': `var(--sds-color-yellow-800)`,
+    'sds-color-border-warning-default': `var(--sds-color-yellow-600)`,
+    
+    // Danger tokens - complete set for Button and Notification components
+    'sds-color-background-danger-default': `var(--sds-color-red-600)`,
+    'sds-color-background-danger-hover': `var(--sds-color-red-700)`,
+    'sds-color-background-danger-tertiary': `var(--sds-color-red-100)`,
+    'sds-color-background-danger-tertiary-hover': `var(--sds-color-red-200)`,
+    'sds-color-text-danger-default': `var(--sds-color-red-700)`,
+    'sds-color-text-danger-on-danger': `var(--sds-color-red-100)`,
+    'sds-color-text-danger-on-danger-tertiary': `var(--sds-color-red-800)`,
+    'sds-color-border-danger-default': `var(--sds-color-red-600)`,
+    'sds-color-border-danger-secondary': `var(--sds-color-red-500)`,
+    'sds-color-icon-danger-on-danger-tertiary': `var(--sds-color-red-700)`
+  };
+
+  // Add semantic tokens to the export
+  Object.entries(semanticTokens).forEach(([tokenName, aliasValue]) => {
+    tokens[tokenName] = {
+      originalValue: '', // Will be filled from existing tokens
+      currentValue: aliasValue,
+      isModified: true,
+      type: 'color',
+      collection: 'Color Semantics',
+      isPrimitive: false,
+      isAlias: true
     };
   });
   
