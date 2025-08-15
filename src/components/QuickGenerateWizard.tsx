@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import {
   Button,
+  ButtonDanger,
   Text,
   TextHeading,
   TextSubheading,
+  TextStrong,
   Notification,
   Tag,
   Input,
@@ -671,14 +673,15 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
               <Section padding="600">
                 <TextHeading>Notifications</TextHeading>
                 <Flex direction="column" gap="400">
-                  <Notification variant="message" icon={<IconInfo />}>
-                    This is an informational notification with your custom brand colors.
+                  <Notification variant="message" isDismissible icon={<IconInfo size="20" />}>
+                    <TextStrong>Information Update</TextStrong>
+                    <Text>This is a message notification using default colors and your custom typography.</Text>
+                    <Button size="small">View Details</Button>
                   </Notification>
-                  <Notification variant="message" icon={<IconInfo />}>
-                    Success! Your design system has been generated successfully.
-                  </Notification>
-                  <Notification variant="alert" icon={<IconAlertCircle />}>
-                    Alert: This notification uses your custom danger/warning colors.
+                  <Notification variant="alert" isDismissible icon={<IconAlertCircle size="20" />}>
+                    <TextStrong>Alert: Action Required</TextStrong>
+                    <Text>This is an alert notification using your custom danger/error color tokens.</Text>
+                    <ButtonDanger size="small">Fix Issue</ButtonDanger>
                   </Notification>
                 </Flex>
               </Section>
