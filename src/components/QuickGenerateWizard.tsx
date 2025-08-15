@@ -28,7 +28,7 @@ import {
   IconAlertCircle
 } from '../../figma-sds/src/ui/icons';
 
-import { generateAllBrandPalettes, generateCSSFromPalettes, generateTokenExport, type BrandPalettes } from '../utils/colorPaletteGenerator';
+import { generateAllBrandPalettes, generateCSSFromPalettes, generateTokenExport, generateOKLCHPalette, type BrandPalettes } from '../utils/colorPaletteGenerator';
 
 interface BrandInputs {
   mainColor: string;
@@ -54,8 +54,74 @@ interface QuickGenerateWizardProps {
   onBack: () => void;
 }
 
+// Helper component to render a palette preview
+const PalettePreview: React.FC<{ 
+  color: string; 
+  colorType: 'brand' | 'green' | 'yellow' | 'red';
+  defaultSDSColors: Record<string, string>;
+}> = ({ color, colorType, defaultSDSColors }) => {
+  const palette = React.useMemo(() => {
+    // Check if this is the default SDS color for this type
+    const sdsDefaults = {
+      brand: '#2c2c2c',
+      green: '#14ae5c', 
+      yellow: '#e8b931',
+      red: '#ec221f'
+    };
+    
+    if (color.toLowerCase() === sdsDefaults[colorType]) {
+      // Use actual SDS colors
+      return defaultSDSColors;
+    } else {
+      // Generate OKLCH palette
+      return generateOKLCHPalette(color);
+    }
+  }, [color, colorType, defaultSDSColors]);
+
+  const shades = ['100', '200', '300', '400', '500', '600', '700', '800', '900', '1000'];
+
+  return (
+    <Flex direction="row" gap="100" alignSecondary="center" className="keep-row">
+      {shades.map((shade) => (
+        <div
+          key={shade}
+          style={{
+            width: '20px',
+            height: '20px',
+            backgroundColor: palette[shade] || color,
+            border: '1px solid var(--sds-color-border-default-default)',
+            borderRadius: 'var(--sds-size-radius-100)',
+            flexShrink: 0
+          } as React.CSSProperties}
+          title={`${colorType}-${shade}: ${palette[shade] || color}`}
+        />
+      ))}
+    </Flex>
+  );
+};
+
 const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => {
   const [step, setStep] = useState<'inputs' | 'preview' | 'complete'>('inputs');
+
+  // Default SDS color palettes for preview
+  const defaultSDSPalettes = {
+    brand: {
+      100: '#f5f5f5', 200: '#e6e6e6', 300: '#d9d9d9', 400: '#b3b3b3', 500: '#757575',
+      600: '#444444', 700: '#383838', 800: '#2c2c2c', 900: '#1e1e1e', 1000: '#111111'
+    },
+    green: {
+      100: '#ebffee', 200: '#cff7d3', 300: '#aff4c6', 400: '#85e0a3', 500: '#14ae5c',
+      600: '#009951', 700: '#008043', 800: '#02542d', 900: '#024023', 1000: '#062d1b'
+    },
+    yellow: {
+      100: '#fffbeb', 200: '#fff1c2', 300: '#ffe8a3', 400: '#e8b931', 500: '#e5a000',
+      600: '#bf6a02', 700: '#975102', 800: '#682d03', 900: '#522504', 1000: '#401b01'
+    },
+    red: {
+      100: '#fee9e7', 200: '#fdd3d0', 300: '#fcb3ad', 400: '#f4776a', 500: '#ec221f',
+      600: '#c00f0c', 700: '#900b09', 800: '#690807', 900: '#4d0b0a', 1000: '#300603'
+    }
+  };
   const [brandInputs, setBrandInputs] = useState<BrandInputs>({
     mainColor: '#2c2c2c',
     greenColor: '#14ae5c',
@@ -588,6 +654,11 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
                       className="sds-input"
                       style={{ flex: '1 1 0%' } as React.CSSProperties}
                     />
+                    <PalettePreview 
+                      color={brandInputs.mainColor} 
+                      colorType="brand" 
+                      defaultSDSColors={defaultSDSPalettes.brand} 
+                    />
                   </Flex>
 
                   {/* Success Color */}
@@ -629,6 +700,11 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
                       onChange={(e) => handleInputChange('greenColor', e.target.value)}
                       className="sds-input"
                       style={{ flex: '1 1 0%' } as React.CSSProperties}
+                    />
+                    <PalettePreview 
+                      color={brandInputs.greenColor} 
+                      colorType="green" 
+                      defaultSDSColors={defaultSDSPalettes.green} 
                     />
                   </Flex>
 
@@ -672,6 +748,11 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
                       className="sds-input"
                       style={{ flex: '1 1 0%' } as React.CSSProperties}
                     />
+                    <PalettePreview 
+                      color={brandInputs.yellowColor} 
+                      colorType="yellow" 
+                      defaultSDSColors={defaultSDSPalettes.yellow} 
+                    />
                   </Flex>
 
                   {/* Danger Color */}
@@ -713,6 +794,11 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
                       onChange={(e) => handleInputChange('redColor', e.target.value)}
                       className="sds-input"
                       style={{ flex: '1 1 0%' } as React.CSSProperties}
+                    />
+                    <PalettePreview 
+                      color={brandInputs.redColor} 
+                      colorType="red" 
+                      defaultSDSColors={defaultSDSPalettes.red} 
                     />
                   </Flex>
                 </Flex>
