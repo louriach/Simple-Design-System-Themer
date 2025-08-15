@@ -1845,22 +1845,7 @@
   white-space: nowrap;
 }
 
-/* Component Preview Button Styling */
-.button-variant-danger-primary {
-  background: var(--sds-color-background-danger-default);
-  color: var(--sds-color-text-brand-on-brand);
-  border: 1px solid var(--sds-color-border-danger-default);
-  padding: var(--sds-size-space-300) var(--sds-size-space-500);
-  border-radius: var(--sds-size-radius-200);
-  font: var(--sds-font-body-base);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.button-variant-danger-primary:hover {
-  background: var(--sds-color-background-danger-default-hover);
-  border-color: var(--sds-color-border-danger-default-hover);
-}
+/* Component Preview Button Styling - removed custom danger button CSS that conflicts with SDS */
 
 /* Responsive Design for Mode Selection */
 @media (max-width: 768px) {

@@ -80,44 +80,192 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
 
   // Generate CSS custom properties from the generated palettes (always at top level)
   const generatedCSSVars = React.useMemo(() => {
-    if (!generatedPalettes) return {};
-    
     const cssVars: Record<string, string> = {};
     
-    // Brand primitive tokens
-    Object.entries(generatedPalettes.brand).forEach(([shade, color]) => {
-      cssVars[`--sds-color-brand-${shade}`] = color as string;
-    });
+    // If no palettes generated yet, provide default SDS red primitive colors for danger tokens
+    if (!generatedPalettes) {
+      // Default red primitives (actual SDS values)
+      cssVars['--sds-color-red-100'] = '#fee9e7';
+      cssVars['--sds-color-red-200'] = '#fdd3d0';
+      cssVars['--sds-color-red-300'] = '#fcb3ad';
+      cssVars['--sds-color-red-400'] = '#f4776a';
+      cssVars['--sds-color-red-500'] = '#ec221f';
+      cssVars['--sds-color-red-600'] = '#c00f0c';
+      cssVars['--sds-color-red-700'] = '#900b09';
+      cssVars['--sds-color-red-800'] = '#690807';
+      cssVars['--sds-color-red-900'] = '#4d0b0a';
+      cssVars['--sds-color-red-1000'] = '#300603';
+      
+      // Default danger semantic tokens
+      cssVars['--sds-color-background-danger-default'] = 'var(--sds-color-red-500)';
+      cssVars['--sds-color-background-danger-hover'] = 'var(--sds-color-red-600)';
+      cssVars['--sds-color-background-danger-secondary'] = 'var(--sds-color-red-200)';
+      cssVars['--sds-color-background-danger-tertiary'] = 'var(--sds-color-red-100)';
+      cssVars['--sds-color-background-danger-tertiary-hover'] = 'var(--sds-color-red-200)';
+      cssVars['--sds-color-border-danger-default'] = 'var(--sds-color-red-700)';
+      cssVars['--sds-color-border-danger-secondary'] = 'var(--sds-color-red-600)';
+      cssVars['--sds-color-text-danger-on-danger'] = 'var(--sds-color-red-100)';
+      cssVars['--sds-color-text-danger-default'] = 'var(--sds-color-red-700)';
+      cssVars['--sds-color-icon-danger-default'] = 'var(--sds-color-red-700)';
+
+      // Essential default/neutral tokens for buttons (actual SDS values)
+      cssVars['--sds-color-background-default-default'] = '#ffffff';
+      cssVars['--sds-color-background-default-secondary'] = '#f5f5f5';
+      cssVars['--sds-color-background-default-secondary-hover'] = '#e6e6e6';
+      cssVars['--sds-color-background-default-default-hover'] = '#f5f5f5';
+      cssVars['--sds-color-border-default-default'] = '#d9d9d9';
+      cssVars['--sds-color-text-default-default'] = '#1e1e1e';
+
+      // Complete brand primitive tokens (actual SDS values)
+      cssVars['--sds-color-brand-100'] = '#f5f5f5';
+      cssVars['--sds-color-brand-200'] = '#e6e6e6';
+      cssVars['--sds-color-brand-300'] = '#d9d9d9';
+      cssVars['--sds-color-brand-400'] = '#b3b3b3';
+      cssVars['--sds-color-brand-500'] = '#757575';
+      cssVars['--sds-color-brand-600'] = '#444444';
+      cssVars['--sds-color-brand-700'] = '#383838';
+      cssVars['--sds-color-brand-800'] = '#2c2c2c';
+      cssVars['--sds-color-brand-900'] = '#1e1e1e';
+      cssVars['--sds-color-brand-1000'] = '#111111';
+      cssVars['--sds-color-background-brand-default'] = 'var(--sds-color-brand-800)';
+      cssVars['--sds-color-background-brand-hover'] = 'var(--sds-color-brand-900)';
+      cssVars['--sds-color-border-brand-default'] = 'var(--sds-color-brand-800)';
+      cssVars['--sds-color-text-brand-on-brand'] = 'var(--sds-color-brand-100)';
+      cssVars['--sds-color-text-brand-default'] = 'var(--sds-color-brand-800)';
+
+      // Add essential button sizing and font tokens
+      cssVars['--sds-font-body-base'] = '400 1rem var(--sds-typography-body-font-family, "Inter", sans-serif)';
+      cssVars['--sds-font-body-small'] = '400 0.875rem var(--sds-typography-body-font-family, "Inter", sans-serif)';
+
+      // Add essential sizing, spacing, border radius, and stroke tokens
+      cssVars['--sds-size-radius-200'] = '0.5rem';
+      cssVars['--sds-size-stroke-border'] = '1px';
+      cssVars['--sds-size-space-200'] = '0.5rem';
+      cssVars['--sds-size-space-300'] = '0.75rem';
+
+      // Add default intermediate button tokens (fallbacks for when variant classes aren't applied yet)
+      cssVars['--button-background-color'] = 'var(--sds-color-background-default-secondary)';
+      cssVars['--button-border-color'] = 'var(--sds-color-border-default-default)';
+      cssVars['--button-color'] = 'var(--sds-color-text-default-default)';
+      cssVars['--button-font'] = 'var(--sds-font-body-base)';
+      cssVars['--button-padding-x'] = 'var(--sds-size-space-300)';
+      cssVars['--button-padding-y'] = 'var(--sds-size-space-300)';
+      
+      return cssVars;
+    }
     
-    // Green primitive tokens
-    Object.entries(generatedPalettes.green).forEach(([shade, color]) => {
-      cssVars[`--sds-color-green-${shade}`] = color as string;
-    });
+    // Brand primitive tokens - use SDS values if unchanged, generated if user customized
+    if (brandInputs.mainColor.toLowerCase() === '#2c2c2c') {
+      // User hasn't changed brand color - use actual SDS brand palette
+      cssVars['--sds-color-brand-100'] = '#f5f5f5';
+      cssVars['--sds-color-brand-200'] = '#e6e6e6';
+      cssVars['--sds-color-brand-300'] = '#d9d9d9';
+      cssVars['--sds-color-brand-400'] = '#b3b3b3';
+      cssVars['--sds-color-brand-500'] = '#757575';
+      cssVars['--sds-color-brand-600'] = '#444444';
+      cssVars['--sds-color-brand-700'] = '#383838';
+      cssVars['--sds-color-brand-800'] = '#2c2c2c';
+      cssVars['--sds-color-brand-900'] = '#1e1e1e';
+      cssVars['--sds-color-brand-1000'] = '#111111';
+    } else {
+      // User has customized brand color - use generated OKLCH palette
+      Object.entries(generatedPalettes.brand).forEach(([shade, color]) => {
+        cssVars[`--sds-color-brand-${shade}`] = color as string;
+      });
+    }
     
-    // Yellow primitive tokens
-    Object.entries(generatedPalettes.yellow).forEach(([shade, color]) => {
-      cssVars[`--sds-color-yellow-${shade}`] = color as string;
-    });
+    // Green primitive tokens - use SDS values if unchanged, generated if user customized
+    if (brandInputs.greenColor.toLowerCase() === '#14ae5c') {
+      // User hasn't changed green color - use actual SDS green palette
+      cssVars['--sds-color-green-100'] = '#ebffee';
+      cssVars['--sds-color-green-200'] = '#cff7d3';
+      cssVars['--sds-color-green-300'] = '#aff4c6';
+      cssVars['--sds-color-green-400'] = '#85e0a3';
+      cssVars['--sds-color-green-500'] = '#14ae5c';
+      cssVars['--sds-color-green-600'] = '#009951';
+      cssVars['--sds-color-green-700'] = '#008043';
+      cssVars['--sds-color-green-800'] = '#02542d';
+      cssVars['--sds-color-green-900'] = '#024023';
+      cssVars['--sds-color-green-1000'] = '#062d1b';
+    } else {
+      // User has customized green color - use generated OKLCH palette
+      Object.entries(generatedPalettes.green).forEach(([shade, color]) => {
+        cssVars[`--sds-color-green-${shade}`] = color as string;
+      });
+    }
     
-    // Red primitive tokens
-    Object.entries(generatedPalettes.red).forEach(([shade, color]) => {
-      cssVars[`--sds-color-red-${shade}`] = color as string;
-    });
+    // Yellow primitive tokens - use SDS values if unchanged, generated if user customized
+    if (brandInputs.yellowColor.toLowerCase() === '#e8b931') {
+      // User hasn't changed yellow color - use actual SDS yellow palette
+      cssVars['--sds-color-yellow-100'] = '#fffbeb';
+      cssVars['--sds-color-yellow-200'] = '#fff1c2';
+      cssVars['--sds-color-yellow-300'] = '#ffe8a3';
+      cssVars['--sds-color-yellow-400'] = '#e8b931';
+      cssVars['--sds-color-yellow-500'] = '#e5a000';
+      cssVars['--sds-color-yellow-600'] = '#bf6a02';
+      cssVars['--sds-color-yellow-700'] = '#975102';
+      cssVars['--sds-color-yellow-800'] = '#682d03';
+      cssVars['--sds-color-yellow-900'] = '#522504';
+      cssVars['--sds-color-yellow-1000'] = '#401b01';
+    } else {
+      // User has customized yellow color - use generated OKLCH palette
+      Object.entries(generatedPalettes.yellow).forEach(([shade, color]) => {
+        cssVars[`--sds-color-yellow-${shade}`] = color as string;
+      });
+    }
     
-    // Essential base color primitives (gray and white) - use SDS defaults
+    // Red primitive tokens - use SDS values if unchanged, generated if user customized
+    if (brandInputs.redColor.toLowerCase() === '#ec221f') {
+      // User hasn't changed red color - use actual SDS red palette
+      cssVars['--sds-color-red-100'] = '#fee9e7';
+      cssVars['--sds-color-red-200'] = '#fdd3d0';
+      cssVars['--sds-color-red-300'] = '#fcb3ad';
+      cssVars['--sds-color-red-400'] = '#f4776a';
+      cssVars['--sds-color-red-500'] = '#ec221f';
+      cssVars['--sds-color-red-600'] = '#c00f0c';
+      cssVars['--sds-color-red-700'] = '#900b09';
+      cssVars['--sds-color-red-800'] = '#690807';
+      cssVars['--sds-color-red-900'] = '#4d0b0a';
+      cssVars['--sds-color-red-1000'] = '#300603';
+    } else {
+      // User has customized red color - use generated OKLCH palette
+      Object.entries(generatedPalettes.red).forEach(([shade, color]) => {
+        cssVars[`--sds-color-red-${shade}`] = color as string;
+      });
+    }
+    
+    // Essential base color primitives (actual SDS values)
     cssVars['--sds-color-white-1000'] = '#ffffff';
-    cssVars['--sds-color-white-500'] = '#ffffff80';
-    cssVars['--sds-color-gray-100'] = '#f8f9fa';
-    cssVars['--sds-color-gray-200'] = '#e9ecef';
-    cssVars['--sds-color-gray-300'] = '#dee2e6';
-    cssVars['--sds-color-gray-400'] = '#ced4da';
-    cssVars['--sds-color-gray-500'] = '#adb5bd';
-    cssVars['--sds-color-gray-600'] = '#6c757d';
-    cssVars['--sds-color-gray-700'] = '#495057';
-    cssVars['--sds-color-gray-800'] = '#343a40';
-    cssVars['--sds-color-gray-900'] = '#212529';
-    cssVars['--sds-color-black-100'] = '#00000010';
-    cssVars['--sds-color-black-200'] = '#00000020';
+    cssVars['--sds-color-white-500'] = '#ffffffb2';
+    cssVars['--sds-color-gray-100'] = '#f5f5f5';
+    cssVars['--sds-color-gray-200'] = '#e6e6e6';
+    cssVars['--sds-color-gray-300'] = '#d9d9d9';
+    cssVars['--sds-color-gray-400'] = '#b3b3b3';
+    cssVars['--sds-color-gray-500'] = '#757575';
+    cssVars['--sds-color-gray-600'] = '#444444';
+    cssVars['--sds-color-gray-700'] = '#383838';
+    cssVars['--sds-color-gray-800'] = '#2c2c2c';
+    cssVars['--sds-color-gray-900'] = '#1e1e1e';
+    cssVars['--sds-color-gray-1000'] = '#111111';
+    cssVars['--sds-color-black-100'] = '#0c0c0d0d';
+    cssVars['--sds-color-black-200'] = '#0c0c0d1a';
+    cssVars['--sds-color-black-1000'] = '#0c0c0d';
+
+    // Essential green primitives (for positive/success tokens)
+    cssVars['--sds-color-green-100'] = '#ebffee';
+    cssVars['--sds-color-green-200'] = '#cff7d3';
+    cssVars['--sds-color-green-500'] = '#14ae5c';
+    cssVars['--sds-color-green-600'] = '#009951';
+    cssVars['--sds-color-green-800'] = '#02542d';
+
+    // Essential yellow primitives (for warning tokens)
+    cssVars['--sds-color-yellow-100'] = '#fffbeb';
+    cssVars['--sds-color-yellow-200'] = '#fff1c2';
+    cssVars['--sds-color-yellow-400'] = '#e8b931';
+    cssVars['--sds-color-yellow-500'] = '#e5a000';
+    cssVars['--sds-color-yellow-700'] = '#975102';
+    cssVars['--sds-color-yellow-900'] = '#522504';
+    cssVars['--sds-color-yellow-1000'] = '#401b01';
     
     // Essential default semantic tokens
     cssVars['--sds-color-background-default-default'] = 'var(--sds-color-white-1000)';
@@ -163,19 +311,48 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
     cssVars['--sds-color-text-warning-default'] = `var(--sds-color-yellow-800)`;
     cssVars['--sds-color-border-warning-default'] = `var(--sds-color-yellow-600)`;
     
-    // Danger tokens - complete set for Button and Notification components (matching SDS theme.css exactly)
+    // Danger tokens - complete set matching SDS theme.css exactly (light theme mapping)
     cssVars['--sds-color-background-danger-default'] = `var(--sds-color-red-500)`;
     cssVars['--sds-color-background-danger-hover'] = `var(--sds-color-red-600)`;
     cssVars['--sds-color-background-danger-secondary'] = `var(--sds-color-red-200)`;
     cssVars['--sds-color-background-danger-secondary-hover'] = `var(--sds-color-red-300)`;
     cssVars['--sds-color-background-danger-tertiary'] = `var(--sds-color-red-100)`;
     cssVars['--sds-color-background-danger-tertiary-hover'] = `var(--sds-color-red-200)`;
-    cssVars['--sds-color-text-danger-default'] = `var(--sds-color-red-700)`;
-    cssVars['--sds-color-text-danger-on-danger'] = `var(--sds-color-red-100)`;
-    cssVars['--sds-color-text-danger-on-danger-tertiary'] = `var(--sds-color-red-700)`;
     cssVars['--sds-color-border-danger-default'] = `var(--sds-color-red-700)`;
     cssVars['--sds-color-border-danger-secondary'] = `var(--sds-color-red-600)`;
+    cssVars['--sds-color-border-danger-tertiary'] = `var(--sds-color-red-500)`;
+    cssVars['--sds-color-icon-danger-default'] = `var(--sds-color-red-700)`;
+    cssVars['--sds-color-icon-danger-on-danger'] = `var(--sds-color-red-100)`;
+    cssVars['--sds-color-icon-danger-on-danger-secondary'] = `var(--sds-color-red-700)`;
     cssVars['--sds-color-icon-danger-on-danger-tertiary'] = `var(--sds-color-red-700)`;
+    cssVars['--sds-color-icon-danger-secondary'] = `var(--sds-color-red-600)`;
+    cssVars['--sds-color-icon-danger-tertiary'] = `var(--sds-color-red-500)`;
+    cssVars['--sds-color-text-danger-default'] = `var(--sds-color-red-700)`;
+    cssVars['--sds-color-text-danger-on-danger'] = `var(--sds-color-red-100)`;
+    cssVars['--sds-color-text-danger-on-danger-secondary'] = `var(--sds-color-red-700)`;
+    cssVars['--sds-color-text-danger-on-danger-tertiary'] = `var(--sds-color-red-700)`;
+    cssVars['--sds-color-text-danger-secondary'] = `var(--sds-color-red-600)`;
+    cssVars['--sds-color-text-danger-tertiary'] = `var(--sds-color-red-500)`;
+
+    // Essential positive/success tokens
+    cssVars['--sds-color-background-positive-default'] = `var(--sds-color-green-500)`;
+    cssVars['--sds-color-background-positive-hover'] = `var(--sds-color-green-600)`;
+    cssVars['--sds-color-background-positive-secondary'] = `var(--sds-color-green-200)`;
+    cssVars['--sds-color-background-positive-tertiary'] = `var(--sds-color-green-100)`;
+    cssVars['--sds-color-border-positive-default'] = `var(--sds-color-green-800)`;
+    cssVars['--sds-color-text-positive-default'] = `var(--sds-color-green-800)`;
+    cssVars['--sds-color-text-positive-on-positive'] = `var(--sds-color-green-100)`;
+    cssVars['--sds-color-icon-positive-default'] = `var(--sds-color-green-800)`;
+
+    // Essential warning tokens
+    cssVars['--sds-color-background-warning-default'] = `var(--sds-color-yellow-400)`;
+    cssVars['--sds-color-background-warning-hover'] = `var(--sds-color-yellow-500)`;
+    cssVars['--sds-color-background-warning-secondary'] = `var(--sds-color-yellow-200)`;
+    cssVars['--sds-color-background-warning-tertiary'] = `var(--sds-color-yellow-100)`;
+    cssVars['--sds-color-border-warning-default'] = `var(--sds-color-yellow-900)`;
+    cssVars['--sds-color-text-warning-default'] = `var(--sds-color-yellow-900)`;
+    cssVars['--sds-color-text-warning-on-warning'] = `var(--sds-color-yellow-1000)`;
+    cssVars['--sds-color-icon-warning-default'] = `var(--sds-color-yellow-900)`;
 
     // Typography primitive tokens - all three families
     cssVars['--sds-typography-family-sans'] = `"${brandInputs.fontFamilySans}", sans-serif`;
@@ -264,6 +441,9 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
           // Use important priority to override SDS default theme
           (previewElement as HTMLElement).style.setProperty(property, value, 'important');
         });
+        console.log('Applied', Object.keys(generatedCSSVars).length, 'CSS variables to .quick-generate-preview');
+        console.log('Danger text token:', generatedCSSVars['--sds-color-text-danger-on-danger']);
+        console.log('Red 100 primitive:', generatedCSSVars['--sds-color-red-100']);
       }
     }
   }, [generatedCSSVars]);
