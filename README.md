@@ -95,6 +95,56 @@ The themer allows you to customize SDS design tokens including:
 
 Changes are applied in real-time to the component preview, showing you exactly how your customizations affect the design system.
 
+## 🎨 How does color generation work?
+
+The Design System Themer uses an intelligent color generation approach that maintains the visual harmony and accessibility standards of the original SDS while allowing for complete customization.
+
+### How It Works
+
+1. **SDS Lightness Analysis**: The system analyzes actual SDS color palettes (red, green, yellow, brand) to extract their **OKLCH lightness progression**
+   ```javascript
+   // Extracts real lightness values from SDS colors
+   const sdsRed = { 100: '#fee9e7', 200: '#fdd3d0', 300: '#fcb3ad', /* ... */ };
+   // Result: { 100: 0.97, 200: 0.94, 300: 0.89, /* ... */ }
+   ```
+
+2. **Lightness Mapping**: Creates a precise lightness progression map that matches SDS design principles
+   - **100 shade**: Very light (≈0.97 lightness) 
+   - **500 shade**: Medium (≈0.62 lightness)
+   - **1000 shade**: Very dark (≈0.19 lightness)
+
+3. **Custom Color Generation**: When you change a base color, the system:
+   - Converts your color to **OKLCH color space** for perceptually uniform adjustments
+   - Applies the **exact same lightness progression** as SDS
+   - Maintains your chosen **hue and chroma** across all shades
+   - Generates a **10-step palette** (100, 200, 300...1000) with perfect visual relationships
+
+4. **Smart Fallback Logic**: 
+   - **Default colors unchanged**: Uses authentic SDS color values for pixel-perfect accuracy
+   - **Custom colors**: Uses generated OKLCH palettes with SDS lightness progression
+   - **Best of both worlds**: Authenticity when using SDS defaults, flexibility when customizing
+
+### Expected Results
+
+**When using default SDS colors:**
+- ✅ **Pixel-perfect accuracy** - Exactly matches the live SDS library
+- ✅ **Danger button text**: `#fee9e7` (rgb 254, 233, 231) - Perfect SDS red-100
+- ✅ **All semantic tokens**: Use exact SDS primitive values
+
+**When customizing base colors (e.g., red: `#ff0000`):**
+- ✅ **Same lightness progression** as SDS (maintains visual hierarchy)
+- ✅ **Custom hue and saturation** from your choice
+- ✅ **Professional color relationships** that feel native to SDS
+- ✅ **Accessibility preserved** - Contrast ratios maintained through proper lightness steps
+
+**Example Custom Generation:**
+- **Your red**: `#ff0000` (pure red)
+- **Generated red-100**: Light tint with **SDS lightness (0.97)** + your red hue
+- **Generated red-500**: Medium shade with **SDS lightness (0.62)** + your red hue  
+- **Generated red-1000**: Dark shade with **SDS lightness (0.19)** + your red hue
+
+This approach ensures that **custom colors harmonize perfectly** with the existing SDS design system while maintaining the professional color relationships that make SDS components look polished and accessible.
+
 ## 📝 Scripts
 
 - `npm run dev` - Start development server

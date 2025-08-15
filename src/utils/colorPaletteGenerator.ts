@@ -1,8 +1,51 @@
 import { oklch, formatHex, interpolate } from 'culori';
 
 /**
+ * Extract lightness values from actual SDS color palettes to maintain consistent progression
+ */
+function extractSDSLightnessValues(): Record<string, number> {
+  // Actual SDS red palette values for analysis
+  const sdsRed = {
+    100: '#fee9e7',
+    200: '#fdd3d0', 
+    300: '#fcb3ad',
+    400: '#f4776a',
+    500: '#ec221f',
+    600: '#c00f0c',
+    700: '#900b09',
+    800: '#690807',
+    900: '#4d0b0a',
+    1000: '#300603'
+  };
+  
+  const lightnessValues: Record<string, number> = {};
+  
+  Object.entries(sdsRed).forEach(([shade, hex]) => {
+    try {
+      const color = oklch(hex);
+      if (color && typeof color.l === 'number') {
+        lightnessValues[shade] = color.l;
+      } else {
+        throw new Error(`Invalid OKLCH conversion for ${hex}`);
+      }
+    } catch (error) {
+      console.warn(`Failed to parse ${hex} for shade ${shade}, using fallback`);
+      // Fallback to approximated values
+      const fallbacks: Record<string, number> = {
+        100: 0.95, 200: 0.90, 300: 0.82, 400: 0.70, 500: 0.55,
+        600: 0.45, 700: 0.35, 800: 0.25, 900: 0.15, 1000: 0.08
+      };
+      lightnessValues[shade] = fallbacks[shade] || 0.5;
+    }
+  });
+  
+  console.log('Extracted SDS lightness values:', lightnessValues);
+  return lightnessValues;
+}
+
+/**
  * Generate a 10-shade palette (100-1000) using OKLCH color space
- * for perceptually uniform lightness distribution
+ * with lightness progression extracted from actual SDS palettes
  */
 export function generateOKLCHPalette(hexColor: string): Record<string, string> {
   try {
@@ -15,20 +58,8 @@ export function generateOKLCHPalette(hexColor: string): Record<string, string> {
 
     const palette: Record<string, string> = {};
     
-    // Define lightness values for each shade (perceptually uniform)
-    // These values ensure good contrast ratios and visual hierarchy
-    const lightnessValues = {
-      100: 0.95,  // Very light
-      200: 0.90,  // Light
-      300: 0.82,  // Light-medium
-      400: 0.70,  // Medium-light
-      500: 0.55,  // Medium (close to original)
-      600: 0.45,  // Medium-dark
-      700: 0.35,  // Dark-medium
-      800: 0.25,  // Dark
-      900: 0.15,  // Very dark
-      1000: 0.08  // Darkest
-    };
+    // Use actual SDS lightness progression for consistent results
+    const lightnessValues = extractSDSLightnessValues();
 
     // Generate each shade by adjusting lightness
     Object.entries(lightnessValues).forEach(([shade, lightness]) => {
