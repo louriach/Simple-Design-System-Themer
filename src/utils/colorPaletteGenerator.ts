@@ -70,6 +70,10 @@ export function generateOKLCHPalette(hexColor: string): Record<string, string> {
       
       const hexValue = formatHex(shadeColor);
       palette[shade] = hexValue || hexColor; // Fallback to original if conversion fails
+      
+      if (shade === '100') {
+        console.log(`Generated ${hexColor} shade-${shade}: ${hexValue} (lightness: ${lightness.toFixed(3)})`);
+      }
     });
 
     return palette;

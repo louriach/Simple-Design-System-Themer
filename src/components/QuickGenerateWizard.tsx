@@ -304,8 +304,12 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
       cssVars['--sds-color-red-1000'] = '#300603';
     } else {
       // User has customized red color - use generated OKLCH palette
+      console.log('Using generated red palette for custom color:', brandInputs.redColor);
       Object.entries(generatedPalettes.red).forEach(([shade, color]) => {
         cssVars[`--sds-color-red-${shade}`] = color as string;
+        if (shade === '100') {
+          console.log(`Generated red-100: ${color} (should match SDS lightness ~0.950)`);
+        }
       });
     }
     
