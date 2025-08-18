@@ -29,7 +29,8 @@ import {
 
 import {
   IconInfo,
-  IconAlertCircle
+  IconAlertCircle,
+  IconStar
 } from '../../figma-sds/src/ui/icons';
 
 import { generateAllBrandPalettes, generateCSSFromPalettes, generateTokenExport, generateOKLCHPalette, type BrandPalettes } from '../utils/colorPaletteGenerator';
@@ -1151,13 +1152,28 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
                 <TextHeading>Buttons</TextHeading>
                 <Flex direction="column" gap="400">
                   <Flex direction="row" gap="300" className="keep-row">
-                    <Button variant="primary">Brand Primary</Button>
-                    <Button variant="neutral">Neutral</Button>
-                    <Button variant="subtle">Subtle</Button>
+                    <Button variant="primary">
+                      <IconStar size="16" />
+                      Brand Primary
+                    </Button>
+                    <Button variant="neutral">
+                      <IconStar size="16" />
+                      Neutral
+                    </Button>
+                    <Button variant="subtle">
+                      <IconStar size="16" />
+                      Subtle
+                    </Button>
                   </Flex>
                   <Flex direction="row" gap="300" className="keep-row">
-                    <Button variant="danger-primary">Danger Primary</Button>
-                    <Button variant="danger-subtle">Danger Subtle</Button>
+                    <Button variant="danger-primary">
+                      <IconStar size="16" />
+                      Danger Primary
+                    </Button>
+                    <Button variant="danger-subtle">
+                      <IconStar size="16" />
+                      Danger Subtle
+                    </Button>
                   </Flex>
                 </Flex>
               </Section>
@@ -1169,12 +1185,18 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
                   <Notification variant="message" isDismissible icon={<IconInfo size="20" />}>
                     <TextStrong>Information Update</TextStrong>
                     <Text>This is a message notification using default colors and your custom typography.</Text>
-                    <Button size="small">View Details</Button>
+                    <Button size="small">
+                      <IconStar size="14" />
+                      View Details
+                    </Button>
                   </Notification>
                   <Notification variant="alert" isDismissible icon={<IconAlertCircle size="20" />}>
                     <TextStrong>Alert: Action Required</TextStrong>
                     <Text>This is an alert notification using your custom danger/error color tokens.</Text>
-                    <ButtonDanger size="small">Fix Issue</ButtonDanger>
+                    <ButtonDanger size="small">
+                      <IconStar size="14" />
+                      Fix Issue
+                    </ButtonDanger>
                   </Notification>
                 </Flex>
               </Section>
