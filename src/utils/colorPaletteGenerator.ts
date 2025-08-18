@@ -455,20 +455,79 @@ export interface BrandPalettes {
   red: Record<string, string>;
 }
 
+/**
+ * Generate a brand-harmonized semantic palette that matches the brand color's chroma
+ * while maintaining the semantic color's natural hue
+ */
+function generateBrandHarmonizedPalette(
+  brandColor: string, 
+  semanticType: 'green' | 'yellow' | 'red',
+  accessibilityLevel?: 'AA' | 'AAA'
+): Record<string, string> {
+  try {
+    // Get the brand color's chroma to match
+    const brandOklch = oklch(brandColor);
+    if (!brandOklch) {
+      throw new Error(`Invalid brand color: ${brandColor}`);
+    }
+    
+    const brandChroma = brandOklch.c || 0;
+    
+    // Get the semantic color's natural hue from SDS reference
+    const semanticReference = SDS_COLOR_REFERENCE[semanticType];
+    const semanticHue = semanticReference['500'].h; // Use 500 shade as hue reference
+    
+    // Create harmonized color with brand's chroma + semantic's hue
+    const harmonizedColor = {
+      mode: 'oklch' as const,
+      l: brandOklch.l, // Use brand's lightness as starting point
+      c: brandChroma,  // Match brand's chroma intensity
+      h: semanticHue   // Use semantic's natural hue
+    };
+    
+    const harmonizedHex = formatHex(harmonizedColor);
+    if (!harmonizedHex) {
+      throw new Error(`Failed to generate harmonized color for ${semanticType}`);
+    }
+    
+    // Generate palette using the harmonized color and semantic's lightness progression
+    return generateOKLCHPalette(harmonizedHex, accessibilityLevel, semanticType);
+    
+  } catch (error) {
+    console.warn(`Failed to generate brand-harmonized ${semanticType} palette:`, error);
+    // Fallback to default semantic color
+    const fallbackColor = SDS_COLOR_REFERENCE[semanticType]['500'].hex;
+    return generateOKLCHPalette(fallbackColor, accessibilityLevel, semanticType);
+  }
+}
+
 export function generateAllBrandPalettes(colors: {
   mainColor: string;
   greenColor: string;
   yellowColor: string;
   redColor: string;
-}, accessibilityLevel?: 'AA' | 'AAA'): BrandPalettes & { 
+}, accessibilityLevel?: 'AA' | 'AAA', harmonizeWithBrand: boolean = false): BrandPalettes & { 
   semantics?: Record<string, Record<string, string>> 
 } {
-  const palettes = {
-    brand: generateOKLCHPalette(colors.mainColor, accessibilityLevel, 'brand'),
-    green: generateOKLCHPalette(colors.greenColor, accessibilityLevel, 'green'),
-    yellow: generateOKLCHPalette(colors.yellowColor, accessibilityLevel, 'yellow'),
-    red: generateOKLCHPalette(colors.redColor, accessibilityLevel, 'red')
-  };
+  let palettes;
+  
+  if (harmonizeWithBrand) {
+    // Generate brand-harmonized semantic colors
+    palettes = {
+      brand: generateOKLCHPalette(colors.mainColor, accessibilityLevel, 'brand'),
+      green: generateBrandHarmonizedPalette(colors.mainColor, 'green', accessibilityLevel),
+      yellow: generateBrandHarmonizedPalette(colors.mainColor, 'yellow', accessibilityLevel),
+      red: generateBrandHarmonizedPalette(colors.mainColor, 'red', accessibilityLevel)
+    };
+  } else {
+    // Generate independent semantic colors (original behavior)
+    palettes = {
+      brand: generateOKLCHPalette(colors.mainColor, accessibilityLevel, 'brand'),
+      green: generateOKLCHPalette(colors.greenColor, accessibilityLevel, 'green'),
+      yellow: generateOKLCHPalette(colors.yellowColor, accessibilityLevel, 'yellow'),
+      red: generateOKLCHPalette(colors.redColor, accessibilityLevel, 'red')
+    };
+  }
   
   // Generate contrast-compliant semantic mappings only if accessibility is enabled
   const semantics = accessibilityLevel ? generateContrastCompliantSemantics(palettes, accessibilityLevel) : undefined;

@@ -1,6 +1,6 @@
 # Simple Design System Themer
 
-A visual CSS customization tool for [Figma's Simple Design System (SDS)](https://github.com/figma/sds/). This project integrates SDS components and provides a live theming interface to customize design tokens and see changes in real-time.
+A visual CSS customization tool for [Figma's Simple Design System (SDS)](https://github.com/figma/sds/). This project integrates SDS components and provides a live theming interface to customize design tokens and see changes in real-time, then allowing you to export and use the variables locally via custom plugin.
 
 ## 🚀 Features
 

@@ -137,6 +137,7 @@ interface BrandInputs {
   baseFontSize: number;
   accessibilityLevel: 'AA' | 'AAA';
   enableAccessibilityAdjustments: boolean;
+  harmonizeWithBrand: boolean;
   typographyMappings: {
     'sds-typography-body-font-family': 'sans' | 'serif' | 'mono';
     'sds-typography-heading-font-family': 'sans' | 'serif' | 'mono';
@@ -157,9 +158,15 @@ const PalettePreview: React.FC<{
   color: string; 
   colorType: 'brand' | 'green' | 'yellow' | 'red';
   defaultSDSColors: Record<string, string>;
-}> = ({ color, colorType, defaultSDSColors }) => {
+  isInPreviewMode?: boolean;
+}> = ({ color, colorType, defaultSDSColors, isInPreviewMode = false }) => {
   const palette = React.useMemo(() => {
-    // Check if this is the default SDS color for this type
+    // In preview mode, always use provided colors (they include harmonization)
+    if (isInPreviewMode) {
+      return defaultSDSColors;
+    }
+    
+    // In input mode, check if this is the default SDS color
     const sdsDefaults = {
       brand: '#2c2c2c',
       green: '#14ae5c', 
@@ -168,13 +175,12 @@ const PalettePreview: React.FC<{
     };
     
     if (color.toLowerCase() === sdsDefaults[colorType]) {
-      // Use actual SDS colors
       return defaultSDSColors;
     } else {
-      // Generate OKLCH palette
+      // Generate OKLCH palette from the current color picker value
       return generateOKLCHPalette(color);
     }
-  }, [color, colorType, defaultSDSColors]);
+  }, [color, colorType, defaultSDSColors, isInPreviewMode]);
 
   const shades = ['100', '200', '300', '400', '500', '600', '700', '800', '900', '1000'];
 
@@ -231,6 +237,7 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
     baseFontSize: 16,
     accessibilityLevel: 'AA',
     enableAccessibilityAdjustments: false,
+    harmonizeWithBrand: false,
     typographyMappings: {
       'sds-typography-body-font-family': 'sans',
       'sds-typography-heading-font-family': 'sans',
@@ -707,6 +714,59 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
     }
   }, [generatedCSSVars]);
 
+  // Auto-regenerate palettes for live updates when any color or setting changes during preview
+  React.useEffect(() => {
+    if (generatedPalettes && step === 'preview') {
+      // Small debounce to prevent excessive updates during rapid color picker dragging
+      const timeoutId = setTimeout(() => {
+        try {
+          const palettes = generateAllBrandPalettes({
+            mainColor: brandInputs.mainColor,
+            greenColor: brandInputs.greenColor,
+            yellowColor: brandInputs.yellowColor,
+            redColor: brandInputs.redColor
+          }, brandInputs.enableAccessibilityAdjustments ? brandInputs.accessibilityLevel : undefined, brandInputs.harmonizeWithBrand);
+          
+          const css = generateCSSFromPalettes(
+            palettes,
+            brandInputs.fontFamilySans,
+            brandInputs.fontFamilySerif,
+            brandInputs.fontFamilyMono,
+            brandInputs.typographyMappings,
+            brandInputs.baseFontSize,
+            brandInputs.enableAccessibilityAdjustments ? brandInputs.accessibilityLevel : undefined
+          );
+          
+          setGeneratedPalettes(palettes);
+          setGeneratedCSS(css);
+        } catch (error) {
+          console.error('Failed to regenerate palettes:', error);
+        }
+      }, 50); // 50ms debounce for responsive but not overwhelming updates
+      
+      return () => clearTimeout(timeoutId);
+    }
+  }, [
+    // Always watch these for live updates
+    brandInputs.harmonizeWithBrand,
+    brandInputs.enableAccessibilityAdjustments,
+    brandInputs.accessibilityLevel,
+    // Watch brand color always (affects everything when harmonized)
+    brandInputs.mainColor,
+    // Watch individual semantic colors only when harmonization is OFF
+    ...(brandInputs.harmonizeWithBrand ? [] : [
+      brandInputs.greenColor,
+      brandInputs.yellowColor, 
+      brandInputs.redColor
+    ]),
+    // Typography affects all palettes
+    brandInputs.fontFamilySans,
+    brandInputs.fontFamilySerif,
+    brandInputs.fontFamilyMono,
+    brandInputs.typographyMappings,
+    brandInputs.baseFontSize
+  ]);
+
   const handleInputChange = (field: keyof BrandInputs, value: string | number | boolean) => {
     setBrandInputs(prev => ({
       ...prev,
@@ -735,7 +795,7 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
         greenColor: brandInputs.greenColor,
         yellowColor: brandInputs.yellowColor,
         redColor: brandInputs.redColor
-      }, brandInputs.enableAccessibilityAdjustments ? brandInputs.accessibilityLevel : undefined);
+      }, brandInputs.enableAccessibilityAdjustments ? brandInputs.accessibilityLevel : undefined, brandInputs.harmonizeWithBrand);
       
       // Generate CSS from palettes
       const css = generateCSSFromPalettes(
@@ -808,13 +868,13 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
 
             {/* Inputs */}
             <Flex direction="column" gap="600">
-              {/* Brand Colors */}
-              <Section padding="600">
-                <TextHeading>Brand Colors</TextHeading>
-                <Flex direction="column" gap="400">
+              {/* Brand Color */}
+              <Section padding="600" variant="stroke">
+                <TextHeading>Brand Color</TextHeading>
+                <Flex direction="column" gap="600">
                   {/* Main Brand Color */}
                   <Flex direction="row" gap="300" alignSecondary="center" className="keep-row">
-                    <Text style={{ flex: '0 0 200px' } as React.CSSProperties}>Main Brand Color</Text>
+                    <Text style={{ flex: '0 0 200px' } as React.CSSProperties}>Primary Brand Color</Text>
                     <div style={{ position: 'relative' } as React.CSSProperties}>
                       <div 
                         className="sds-color-preview" 
@@ -855,9 +915,47 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
                     <PalettePreview 
                       color={brandInputs.mainColor} 
                       colorType="brand" 
-                      defaultSDSColors={defaultSDSPalettes.brand} 
+                      defaultSDSColors={generatedPalettes?.brand || defaultSDSPalettes.brand}
+                      isInPreviewMode={false}
                     />
                   </Flex>
+                  
+                  {/* Brand Harmonization */}
+                  <Flex direction="column" gap="300" style={{ 
+                    padding: 'var(--sds-size-space-400)', 
+                    backgroundColor: 'var(--sds-color-background-default-tertiary)', 
+                    borderRadius: 'var(--sds-size-radius-200)',
+                    border: '1px solid var(--sds-color-border-default-secondary)'
+                  } as React.CSSProperties}>
+                    <Text style={{ fontWeight: 'var(--sds-typography-weight-strong)' } as React.CSSProperties}>Semantic Color Harmonization</Text>
+                    <Text style={{ fontSize: '0.875rem', color: 'var(--sds-color-text-default-secondary)' } as React.CSSProperties}>
+                      {brandInputs.harmonizeWithBrand 
+                        ? "✨ Success, warning, and danger colors are automatically matched to your brand's saturation intensity"
+                        : "Automatically adjust success, warning, and danger colors to match your brand's saturation level for a cohesive design system"
+                      }
+                    </Text>
+                    <SwitchField 
+                      label={brandInputs.harmonizeWithBrand ? "🎨 Harmonized with brand" : "Harmonize semantic colors"}
+                      isSelected={brandInputs.harmonizeWithBrand}
+                      onChange={(value: boolean) => handleInputChange('harmonizeWithBrand', value)}
+                    />
+                  </Flex>
+                </Flex>
+              </Section>
+
+              {/* Semantic Colors */}
+              <Section padding="600">
+                <TextHeading>Semantic Colors</TextHeading>
+                <Text style={{ fontSize: '0.875rem', color: 'var(--sds-color-text-default-secondary)', marginBottom: 'var(--sds-size-space-400)' } as React.CSSProperties}>
+                  {brandInputs.harmonizeWithBrand 
+                    ? "These colors are automatically harmonized with your brand color above. Toggle harmonization off to customize independently." 
+                    : "Choose independent colors for success, warning, and danger states"
+                  }
+                </Text>
+                <Flex direction="column" gap="400" style={{ 
+                  opacity: brandInputs.harmonizeWithBrand ? 0.6 : 1,
+                  pointerEvents: brandInputs.harmonizeWithBrand ? 'none' : 'auto'
+                } as React.CSSProperties}>
 
                   {/* Success Color */}
                   <Flex direction="row" gap="300" alignSecondary="center" className="keep-row">
@@ -902,7 +1000,8 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
                     <PalettePreview 
                       color={brandInputs.greenColor} 
                       colorType="green" 
-                      defaultSDSColors={defaultSDSPalettes.green} 
+                      defaultSDSColors={generatedPalettes?.green || defaultSDSPalettes.green}
+                      isInPreviewMode={false}
                     />
                   </Flex>
 
@@ -949,7 +1048,8 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
                     <PalettePreview 
                       color={brandInputs.yellowColor} 
                       colorType="yellow" 
-                      defaultSDSColors={defaultSDSPalettes.yellow} 
+                      defaultSDSColors={generatedPalettes?.yellow || defaultSDSPalettes.yellow}
+                      isInPreviewMode={false}
                     />
                   </Flex>
 
@@ -993,10 +1093,11 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
                       className="sds-input"
                       style={{ flex: '1 1 0%' } as React.CSSProperties}
                     />
-                    <PalettePreview 
+                                        <PalettePreview 
                       color={brandInputs.redColor} 
                       colorType="red" 
-                      defaultSDSColors={defaultSDSPalettes.red} 
+                      defaultSDSColors={generatedPalettes?.red || defaultSDSPalettes.red}
+                      isInPreviewMode={false}
                     />
                   </Flex>
 
