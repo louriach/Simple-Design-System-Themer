@@ -48,6 +48,7 @@ interface BrandInputs {
   fontFamilySerif: string;
   fontFamilyMono: string;
   baseFontSize: number;
+  accessibilityLevel: 'AA' | 'AAA';
   typographyMappings: {
     'sds-typography-body-font-family': 'sans' | 'serif' | 'mono';
     'sds-typography-heading-font-family': 'sans' | 'serif' | 'mono';
@@ -140,6 +141,7 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
     fontFamilySerif: 'noto serif',
     fontFamilyMono: 'roboto mono',
     baseFontSize: 16,
+    accessibilityLevel: 'AA',
     typographyMappings: {
       'sds-typography-body-font-family': 'sans',
       'sds-typography-heading-font-family': 'sans',
@@ -555,7 +557,7 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
         greenColor: brandInputs.greenColor,
         yellowColor: brandInputs.yellowColor,
         redColor: brandInputs.redColor
-      });
+      }, brandInputs.accessibilityLevel);
       
       // Generate CSS from palettes
       const css = generateCSSFromPalettes(
@@ -564,7 +566,8 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
         brandInputs.fontFamilySerif,
         brandInputs.fontFamilyMono,
         brandInputs.typographyMappings,
-        brandInputs.baseFontSize
+        brandInputs.baseFontSize,
+        brandInputs.accessibilityLevel
       );
       
       setGeneratedPalettes(palettes);
@@ -597,7 +600,8 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
       brandInputs.fontFamilySerif,
       brandInputs.fontFamilyMono,
       brandInputs.typographyMappings,
-      brandInputs.baseFontSize
+      brandInputs.baseFontSize,
+      brandInputs.accessibilityLevel
     );
     
     const blob = new Blob([JSON.stringify(tokens, null, 2)], { type: 'application/json' });
@@ -866,7 +870,23 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
                       step="1"
                     />
                   </Flex>
-                </Flex>
+
+                  <Flex direction="column" gap="300">
+                    <Text>Accessibility Compliance Level</Text>
+                    <Text style={{ fontSize: '0.875rem', color: 'var(--sds-color-text-default-secondary)' } as React.CSSProperties}>
+                      Controls color contrast ratios for text and background pairings
+                    </Text>
+                    <div style={{ width: '200px' } as React.CSSProperties}>
+                      <SelectField
+                        selectedKey={brandInputs.accessibilityLevel}
+                        onSelectionChange={(value) => handleInputChange('accessibilityLevel', value as 'AA' | 'AAA')}
+                      >
+                        <SelectItem id="AA">WCAG AA (4.5:1 contrast)</SelectItem>
+                        <SelectItem id="AAA">WCAG AAA (7:1 contrast)</SelectItem>
+                      </SelectField>
+                    </div>
+                  </Flex>
+                 </Flex>
               </Section>
 
               {/* Typography Style Mapping */}

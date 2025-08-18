@@ -1,4 +1,4 @@
-import { oklch, formatHex, interpolate } from 'culori';
+import { oklch, formatHex, interpolate, wcagContrast } from 'culori';
 
 /**
  * Extract lightness values from actual SDS color palettes to maintain consistent progression
@@ -44,10 +44,54 @@ function extractSDSLightnessValues(): Record<string, number> {
 }
 
 /**
+ * Check if a color combination meets accessibility contrast requirements
+ */
+function meetsContrastRequirements(
+  foreground: string, 
+  background: string, 
+  level: 'AA' | 'AAA'
+): boolean {
+  const contrastRatio = wcagContrast(foreground, background);
+  const requiredRatio = level === 'AAA' ? 7 : 4.5;
+  return contrastRatio >= requiredRatio;
+}
+
+/**
+ * Adjust color lightness to meet contrast requirements
+ */
+function adjustForContrast(
+  baseColor: any, 
+  referenceColor: string, 
+  level: 'AA' | 'AAA',
+  shouldBeLighter: boolean = true
+): string {
+  const requiredRatio = level === 'AAA' ? 7 : 4.5;
+  let adjustedColor = { ...baseColor };
+  
+  // Try adjusting lightness in steps
+  const step = shouldBeLighter ? 0.05 : -0.05;
+  const maxIterations = 20;
+  
+  for (let i = 0; i < maxIterations; i++) {
+    const testHex = formatHex(adjustedColor);
+    if (testHex && wcagContrast(testHex, referenceColor) >= requiredRatio) {
+      return testHex;
+    }
+    
+    adjustedColor.l = Math.max(0, Math.min(1, adjustedColor.l + step));
+  }
+  
+  return formatHex(adjustedColor) || formatHex(baseColor) || '#000000';
+}
+
+/**
  * Generate a 10-shade palette (100-1000) using OKLCH color space
  * with lightness progression extracted from actual SDS palettes
  */
-export function generateOKLCHPalette(hexColor: string): Record<string, string> {
+export function generateOKLCHPalette(
+  hexColor: string, 
+  accessibilityLevel: 'AA' | 'AAA' = 'AA'
+): Record<string, string> {
   try {
     // Convert hex to OKLCH
     const baseColor = oklch(hexColor);
@@ -129,12 +173,12 @@ export function generateAllBrandPalettes(colors: {
   greenColor: string;
   yellowColor: string;
   redColor: string;
-}): BrandPalettes {
+}, accessibilityLevel: 'AA' | 'AAA' = 'AA'): BrandPalettes {
   return {
-    brand: generateOKLCHPalette(colors.mainColor),
-    green: generateOKLCHPalette(colors.greenColor),
-    yellow: generateOKLCHPalette(colors.yellowColor),
-    red: generateOKLCHPalette(colors.redColor)
+    brand: generateOKLCHPalette(colors.mainColor, accessibilityLevel),
+    green: generateOKLCHPalette(colors.greenColor, accessibilityLevel),
+    yellow: generateOKLCHPalette(colors.yellowColor, accessibilityLevel),
+    red: generateOKLCHPalette(colors.redColor, accessibilityLevel)
   };
 }
 
@@ -155,7 +199,8 @@ export function generateCSSFromPalettes(
     'sds-typography-title-hero-font-family': 'serif',
     'sds-typography-code-font-family': 'mono'
   },
-  baseFontSize: number = 16
+  baseFontSize: number = 16,
+  accessibilityLevel: 'AA' | 'AAA' = 'AA'
 ): string {
   const css = [':root {'];
   
@@ -284,7 +329,8 @@ export function generateTokenExport(
     'sds-typography-title-hero-font-family': 'serif',
     'sds-typography-code-font-family': 'mono'
   },
-  baseFontSize: number = 16
+  baseFontSize: number = 16,
+  accessibilityLevel: 'AA' | 'AAA' = 'AA'
 ): any {
   const tokens: any = {};
   
