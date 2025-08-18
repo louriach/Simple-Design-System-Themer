@@ -23,9 +23,15 @@
     /* Path mapping */
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "primitives": ["./figma-sds/src/ui/primitives"],
+      "icons": ["./figma-sds/src/ui/icons"],
+      "layout": ["./figma-sds/src/ui/layout"],
+      "hooks": ["./figma-sds/src/ui/hooks"],
+      "data": ["./figma-sds/src/ui/data"],
+      "utils": ["./figma-sds/src/ui/utils"]
     }
   },
-  "include": ["src"],
+  "include": ["src", "figma-sds/src"],
   "references": [{ "path": "./tsconfig.node.json" }]
 } 

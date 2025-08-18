@@ -10,7 +10,7 @@ export default defineConfig({
       '@': '/src',
       // SDS path aliases - needed for figma-sds components to resolve their imports
       'compositions': fileURLToPath(new URL('./figma-sds/src/ui/compositions', import.meta.url)),
-      'data': fileURLToPath(new URL('./figma-sds/src/data', import.meta.url)),
+      'data': fileURLToPath(new URL('./figma-sds/src/ui/data', import.meta.url)),
       'hooks': fileURLToPath(new URL('./figma-sds/src/ui/hooks', import.meta.url)),
       'icons': fileURLToPath(new URL('./figma-sds/src/ui/icons', import.meta.url)),
       'images': fileURLToPath(new URL('./figma-sds/src/ui/images', import.meta.url)),

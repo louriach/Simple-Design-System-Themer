@@ -792,8 +792,7 @@ function App() {
               </Button>
               <Button 
                 onClick={exportForFigma} 
-                disabled={Object.keys(tokenUpdates).length === 0}
-                title={Object.keys(tokenUpdates).length === 0 ? 'No tokens modified yet' : `Export ${Object.keys(tokenUpdates).length} modified tokens to Figma`}
+                isDisabled={Object.keys(tokenUpdates).length === 0}
               >
                 Export for Figma ({Object.keys(tokenUpdates).length})
               </Button>

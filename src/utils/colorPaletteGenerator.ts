@@ -1,4 +1,4 @@
-import { oklch, formatHex, interpolate, wcagContrast } from 'culori';
+import { oklch, formatHex, wcagContrast } from 'culori';
 
 /**
  * Complete SDS color palette reference with pre-calculated OKLCH values

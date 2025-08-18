@@ -1267,11 +1267,11 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
                     </Button>
                   </Flex>
                   <Flex direction="row" gap="300" className="keep-row">
-                    <Button variant="danger-primary">
+                                         <Button variant="primary" className="button-variant-danger-primary">
                       <IconStar size="16" />
                       Danger Primary
                     </Button>
-                    <Button variant="danger-subtle">
+                    <Button variant="subtle" className="button-variant-danger-subtle">
                       <IconStar size="16" />
                       Danger Subtle
                     </Button>
@@ -1412,7 +1412,7 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
                 <Button onClick={exportCSS}>Export CSS</Button>
                 <Button onClick={exportForFigma}>Export for Figma</Button>
               </Flex>
-              <Button variant="brand-primary" onClick={() => {
+                             <Button variant="primary" onClick={() => {
                 setStep('complete');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}>Complete Setup</Button>
@@ -1445,7 +1445,7 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
               setStep('preview');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}>← Back to Preview</Button>
-            <Button variant="brand-primary" onClick={onBack}>Start Over</Button>
+                         <Button variant="primary" onClick={onBack}>Start Over</Button>
           </Flex>
         </Flex>
       </Section>

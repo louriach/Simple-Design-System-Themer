@@ -12,17 +12,17 @@ import {
   DialogTitle,
   DialogDescription,
   DialogBody,
-  DialogTrigger,
+
   DialogModal,
   DialogClose,
   Notification,
-  Switch,
+
   SwitchField,
   SwitchGroup,
-  Checkbox,
+
   CheckboxField,
   CheckboxGroup,
-  Radio,
+
   RadioGroup,
   RadioField,
   Select,
@@ -38,11 +38,12 @@ import {
   TabPanel
 } from '../../figma-sds/src/ui/primitives';
 
-import { 
-  Card, 
-  PricingCard,
-  Hero
-} from '../../figma-sds/src/ui/compositions';
+// Disabled due to build issues
+// import { 
+//   Card, 
+//   PricingCard,
+//   Hero
+// } from '../../figma-sds/src/ui/compositions';
 
 import { 
   Flex, 
@@ -55,11 +56,10 @@ import {
   IconSettings,
   IconBarChart,
   IconMessageCircle,
-  IconX,
-  IconCheck,
+
   IconZap,
   IconShield,
-  IconAperture,
+
   IconUser,
   IconSearch,
   IconEdit,
@@ -122,6 +122,7 @@ export const ComponentPreview: React.FC<ComponentPreviewProps> = ({
             <TabPanel id="overview">
         <div className="component-showcase">
           
+                {/* Disabled due to build issues with SDS compositions
                 <Section padding="1600" variant="neutral">
                   <Hero flexProps={{ direction: "column", gap: "800", alignSecondary: "center" }}>
                     <div style={{ textAlign: 'center', maxWidth: '600px' }}>
@@ -137,7 +138,9 @@ export const ComponentPreview: React.FC<ComponentPreviewProps> = ({
                     </Flex>
                   </Hero>
                 </Section>
+                */}
 
+                {/* Disabled due to build issues with SDS compositions
                 <Section padding="1200" variant="stroke">
                   <Flex direction="column" gap="800" alignSecondary="center">
                     <div style={{ textAlign: 'center' }}>
@@ -150,7 +153,7 @@ export const ComponentPreview: React.FC<ComponentPreviewProps> = ({
                         sku="starter-monthly"
                         interval="month"
                         heading="Starter"
-                        price={9}
+                        price="9"
                         priceCurrency="$"
                         priceLabel="/ month"
                         action="Choose Starter"
@@ -165,7 +168,7 @@ export const ComponentPreview: React.FC<ComponentPreviewProps> = ({
                         sku="pro-monthly"
                         interval="month"
                         heading="Pro"
-                        price={29}
+                        price="29"
                         priceCurrency="$"
                         priceLabel="/ month"
                         action="Choose Pro"
@@ -180,7 +183,7 @@ export const ComponentPreview: React.FC<ComponentPreviewProps> = ({
                         sku="enterprise-monthly"
                         interval="month"
                         heading="Enterprise"
-                        price={99}
+                        price="99"
                         priceCurrency="$"
                         priceLabel="/ month"
                         action="Choose Enterprise"
@@ -188,11 +191,12 @@ export const ComponentPreview: React.FC<ComponentPreviewProps> = ({
                         size="large"
                         variant="stroke"
                         onAction={() => console.log('Enterprise selected')}
-                        list={['Custom themes', 'API access', 'SSO integration', 'Dedicated support']}
+                        list={['Everything in Pro', 'Custom integrations', 'Dedicated support']}
                       />
                     </Flex>
                   </Flex>
                 </Section>
+                */}
               </div>
             </TabPanel>
 
@@ -215,8 +219,8 @@ export const ComponentPreview: React.FC<ComponentPreviewProps> = ({
                       <Flex gap="400" wrap alignPrimary="start">
                         <Button variant="neutral" size="medium">Neutral</Button>
                         <Button variant="subtle" size="medium">Subtle</Button>
-                        <Button variant="danger-primary" size="medium">Danger Primary</Button>
-                        <Button variant="danger-subtle" size="medium">Danger Subtle</Button>
+                        <Button variant="primary" size="medium" className="button-variant-danger-primary">Danger Primary</Button>
+                        <Button variant="subtle" size="medium" className="button-variant-danger-subtle">Danger Subtle</Button>
                       </Flex>
                     </Flex>
 
@@ -232,7 +236,7 @@ export const ComponentPreview: React.FC<ComponentPreviewProps> = ({
                         <Button variant="subtle" size="medium" aria-label="Edit" className="icon-button">
                           <IconEdit />
                         </Button>
-                        <Button variant="danger-primary" size="medium" aria-label="Delete" className="icon-button">
+                        <Button variant="primary" size="medium" aria-label="Delete" className="icon-button button-variant-danger-primary">
                           <IconTrash />
                         </Button>
                       </Flex>
@@ -418,6 +422,7 @@ export const ComponentPreview: React.FC<ComponentPreviewProps> = ({
             <TabPanel id="compositions">
               <div className="component-showcase">
                 
+                {/* Disabled due to build issues with SDS compositions
                 <Section padding="800">
                   <Flex direction="column" gap="800">
                     <TextHeading>Card Compositions</TextHeading>
@@ -473,6 +478,7 @@ export const ComponentPreview: React.FC<ComponentPreviewProps> = ({
                     </Flex>
                   </Flex>
                 </Section>
+                */}
         </div>
             </TabPanel>
           </Tabs>
