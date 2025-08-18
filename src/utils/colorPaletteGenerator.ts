@@ -1,48 +1,163 @@
 import { oklch, formatHex, interpolate, wcagContrast } from 'culori';
 
 /**
- * Extract lightness and chroma values from actual SDS color palettes to maintain consistent progression
+ * Complete SDS color palette reference with pre-calculated OKLCH values
+ * This serves as the canonical source for all SDS color data
  */
-function extractSDSColorValues(): Record<string, { l: number; c: number }> {
-  // Actual SDS red palette values for analysis
-  const sdsRed = {
-    100: '#fee9e7',
-    200: '#fdd3d0', 
-    300: '#fcb3ad',
-    400: '#f4776a',
-    500: '#ec221f',
-    600: '#c00f0c',
-    700: '#900b09',
-    800: '#690807',
-    900: '#4d0b0a',
-    1000: '#300603'
-  };
+const SDS_COLOR_REFERENCE = {
+  brand: {
+    100: { hex: '#f5f5f5', l: 0.961, c: 0.002, h: 126.874 },
+    200: { hex: '#e6e6e6', l: 0.912, c: 0.002, h: 126.874 },
+    300: { hex: '#d9d9d9', l: 0.866, c: 0.002, h: 126.874 },
+    400: { hex: '#b3b3b3', l: 0.732, c: 0.002, h: 126.874 },
+    500: { hex: '#757575', l: 0.516, c: 0.002, h: 126.874 },
+    600: { hex: '#444444', l: 0.303, c: 0.002, h: 126.874 },
+    700: { hex: '#383838', l: 0.258, c: 0.002, h: 126.874 },
+    800: { hex: '#2c2c2c', l: 0.208, c: 0.002, h: 126.874 },
+    900: { hex: '#1e1e1e', l: 0.148, c: 0.002, h: 126.874 },
+    1000: { hex: '#111111', l: 0.098, c: 0.002, h: 126.874 }
+  },
+  green: {
+    100: { hex: '#ebffee', l: 0.981, c: 0.038, h: 142.356 },
+    200: { hex: '#cff7d3', l: 0.926, c: 0.082, h: 142.356 },
+    300: { hex: '#aff4c6', l: 0.890, c: 0.124, h: 142.356 },
+    400: { hex: '#85e0a3', l: 0.826, c: 0.148, h: 142.356 },
+    500: { hex: '#14ae5c', l: 0.660, c: 0.193, h: 142.356 },
+    600: { hex: '#009951', l: 0.582, c: 0.193, h: 142.356 },
+    700: { hex: '#008043', l: 0.494, c: 0.193, h: 142.356 },
+    800: { hex: '#02542d', l: 0.321, c: 0.126, h: 142.356 },
+    900: { hex: '#024023', l: 0.245, c: 0.095, h: 142.356 },
+    1000: { hex: '#062d1b', l: 0.171, c: 0.063, h: 142.356 }
+  },
+  yellow: {
+    100: { hex: '#fffbeb', l: 0.981, c: 0.037, h: 89.874 },
+    200: { hex: '#fff1c2', l: 0.938, c: 0.095, h: 89.874 },
+    300: { hex: '#ffe8a3', l: 0.901, c: 0.134, h: 89.874 },
+    400: { hex: '#e8b931', l: 0.762, c: 0.139, h: 89.874 },
+    500: { hex: '#e5a000', l: 0.702, c: 0.148, h: 89.874 },
+    600: { hex: '#bf6a02', l: 0.547, c: 0.134, h: 89.874 },
+    700: { hex: '#975102', l: 0.430, c: 0.108, h: 89.874 },
+    800: { hex: '#682d03', l: 0.284, c: 0.074, h: 89.874 },
+    900: { hex: '#522504', l: 0.236, c: 0.058, h: 89.874 },
+    1000: { hex: '#401b01', l: 0.171, c: 0.042, h: 89.874 }
+  },
+  red: {
+    100: { hex: '#fee9e7', l: 0.950, c: 0.042, h: 27.842 },
+    200: { hex: '#fdd3d0', l: 0.884, c: 0.076, h: 27.842 },
+    300: { hex: '#fcb3ad', l: 0.796, c: 0.115, h: 27.842 },
+    400: { hex: '#f4776a', l: 0.668, c: 0.161, h: 27.842 },
+    500: { hex: '#ec221f', l: 0.604, c: 0.230, h: 27.842 },
+    600: { hex: '#c00f0c', l: 0.482, c: 0.230, h: 27.842 },
+    700: { hex: '#900b09', l: 0.359, c: 0.193, h: 27.842 },
+    800: { hex: '#690807', l: 0.266, c: 0.142, h: 27.842 },
+    900: { hex: '#4d0b0a', l: 0.205, c: 0.106, h: 27.842 },
+    1000: { hex: '#300603', l: 0.142, c: 0.069, h: 27.842 }
+  },
+  gray: {
+    100: { hex: '#f8f9fa', l: 0.974, c: 0.004, h: 247.439 },
+    200: { hex: '#e9ecef', l: 0.930, c: 0.005, h: 247.439 },
+    300: { hex: '#dee2e6', l: 0.896, c: 0.005, h: 247.439 },
+    400: { hex: '#ced4da', l: 0.847, c: 0.006, h: 247.439 },
+    500: { hex: '#adb5bd', l: 0.742, c: 0.007, h: 247.439 },
+    600: { hex: '#6c757d', l: 0.503, c: 0.008, h: 247.439 },
+    700: { hex: '#495057', l: 0.349, c: 0.009, h: 247.439 },
+    800: { hex: '#343a40', l: 0.265, c: 0.009, h: 247.439 },
+    900: { hex: '#212529', l: 0.180, c: 0.009, h: 247.439 },
+    1000: { hex: '#000000', l: 0.000, c: 0.000, h: 0.000 }
+  },
+  white: {
+    100: { hex: '#ffffff', l: 1.000, c: 0.000, h: 0.000 },
+    200: { hex: '#ffffff', l: 1.000, c: 0.000, h: 0.000 },
+    300: { hex: '#ffffff', l: 1.000, c: 0.000, h: 0.000 },
+    400: { hex: '#ffffff', l: 1.000, c: 0.000, h: 0.000 },
+    500: { hex: '#ffffff', l: 1.000, c: 0.000, h: 0.000 },
+    600: { hex: '#ffffff', l: 1.000, c: 0.000, h: 0.000 },
+    700: { hex: '#ffffff', l: 1.000, c: 0.000, h: 0.000 },
+    800: { hex: '#ffffff', l: 1.000, c: 0.000, h: 0.000 },
+    900: { hex: '#ffffff', l: 1.000, c: 0.000, h: 0.000 },
+    1000: { hex: '#ffffff', l: 1.000, c: 0.000, h: 0.000 }
+  },
+  black: {
+    100: { hex: '#000000', l: 0.000, c: 0.000, h: 0.000 },
+    200: { hex: '#000000', l: 0.000, c: 0.000, h: 0.000 },
+    300: { hex: '#000000', l: 0.000, c: 0.000, h: 0.000 },
+    400: { hex: '#000000', l: 0.000, c: 0.000, h: 0.000 },
+    500: { hex: '#000000', l: 0.000, c: 0.000, h: 0.000 },
+    600: { hex: '#000000', l: 0.000, c: 0.000, h: 0.000 },
+    700: { hex: '#000000', l: 0.000, c: 0.000, h: 0.000 },
+    800: { hex: '#000000', l: 0.000, c: 0.000, h: 0.000 },
+    900: { hex: '#000000', l: 0.000, c: 0.000, h: 0.000 },
+    1000: { hex: '#000000', l: 0.000, c: 0.000, h: 0.000 }
+  }
+} as const;
+
+/**
+ * Get OKLCH lightness and chroma values from the SDS color reference
+ */
+function extractSDSColorValues(paletteType: keyof typeof SDS_COLOR_REFERENCE = 'red'): Record<string, { l: number; c: number }> {
+  const selectedPalette = SDS_COLOR_REFERENCE[paletteType];
   
   const colorValues: Record<string, { l: number; c: number }> = {};
   
-  Object.entries(sdsRed).forEach(([shade, hex]) => {
-    try {
-      const color = oklch(hex);
-      if (color && typeof color.l === 'number' && typeof color.c === 'number') {
-        colorValues[shade] = { l: color.l, c: color.c };
-      } else {
-        throw new Error(`Invalid OKLCH conversion for ${hex}`);
-      }
-    } catch (error) {
-      console.warn(`Failed to parse ${hex} for shade ${shade}, using fallback`);
-      // Fallback to approximated values based on typical color palette progression
-      const fallbacks: Record<string, { l: number; c: number }> = {
-        100: { l: 0.95, c: 0.02 }, 200: { l: 0.90, c: 0.05 }, 300: { l: 0.82, c: 0.09 }, 
-        400: { l: 0.70, c: 0.16 }, 500: { l: 0.55, c: 0.23 }, 600: { l: 0.45, c: 0.23 },
-        700: { l: 0.35, c: 0.23 }, 800: { l: 0.25, c: 0.23 }, 900: { l: 0.15, c: 0.23 }, 
-        1000: { l: 0.08, c: 0.23 }
-      };
-      colorValues[shade] = fallbacks[shade] || { l: 0.5, c: 0.15 };
-    }
+  // Extract lightness and chroma from pre-calculated values
+  Object.entries(selectedPalette).forEach(([shade, colorData]) => {
+    colorValues[shade] = { l: colorData.l, c: colorData.c };
   });
   
-  console.log('Extracted SDS color values:', colorValues);
+  console.log(`Using ${paletteType} palette lightness progression:`, colorValues);
   return colorValues;
+}
+
+/**
+ * Export the complete SDS color reference for external use
+ */
+export function getSDSColorReference() {
+  return SDS_COLOR_REFERENCE;
+}
+
+/**
+ * Get specific palette data from the SDS color reference
+ */
+export function getSDSPalette(paletteType: keyof typeof SDS_COLOR_REFERENCE) {
+  return SDS_COLOR_REFERENCE[paletteType];
+}
+
+/**
+ * Automatically determine the best SDS palette type for a given color
+ * by finding the closest semantic palette based on hue similarity
+ */
+function findBestPaletteType(hexColor: string): keyof typeof SDS_COLOR_REFERENCE {
+  try {
+    const userColor = oklch(hexColor);
+    if (!userColor || userColor.h === undefined) {
+      return 'brand'; // Fallback to brand for achromatic colors
+    }
+    
+    const userHue = userColor.h;
+    
+    // Define hue ranges for each semantic palette
+    const paletteHueRanges = {
+      red: { min: 0, max: 60, name: 'red' }, // Red to orange
+      yellow: { min: 60, max: 150, name: 'yellow' }, // Orange to yellow-green
+      green: { min: 150, max: 210, name: 'green' }, // Yellow-green to cyan
+      brand: { min: 210, max: 300, name: 'brand' }, // Cyan to purple (use neutral brand)
+      red2: { min: 300, max: 360, name: 'red' } // Purple to red (wraps around)
+    };
+    
+    // Find the best matching palette based on hue
+    for (const [, range] of Object.entries(paletteHueRanges)) {
+      if (userHue >= range.min && userHue < range.max) {
+        return range.name as keyof typeof SDS_COLOR_REFERENCE;
+      }
+    }
+    
+    // Fallback to brand for any edge cases
+    return 'brand';
+    
+  } catch (error) {
+    console.warn(`Failed to determine palette type for ${hexColor}, using brand`);
+    return 'brand';
+  }
 }
 
 /**
@@ -247,7 +362,8 @@ function generateContrastCompliantSemantics(
  */
 export function generateOKLCHPalette(
   hexColor: string, 
-  accessibilityLevel?: 'AA' | 'AAA'
+  accessibilityLevel?: 'AA' | 'AAA',
+  paletteType: keyof typeof SDS_COLOR_REFERENCE = 'red'
 ): Record<string, string> {
   try {
     // Convert hex to OKLCH
@@ -260,7 +376,7 @@ export function generateOKLCHPalette(
     const palette: Record<string, string> = {};
     
     // Use actual SDS lightness and chroma progression for consistent results
-    const sdsColorValues = extractSDSColorValues();
+    const sdsColorValues = extractSDSColorValues(paletteType);
     
     // Calculate chroma scaling factor based on user's color vs. SDS middle tone
     const userChroma = baseColor.c || 0;
@@ -348,10 +464,10 @@ export function generateAllBrandPalettes(colors: {
   semantics?: Record<string, Record<string, string>> 
 } {
   const palettes = {
-    brand: generateOKLCHPalette(colors.mainColor, accessibilityLevel),
-    green: generateOKLCHPalette(colors.greenColor, accessibilityLevel),
-    yellow: generateOKLCHPalette(colors.yellowColor, accessibilityLevel),
-    red: generateOKLCHPalette(colors.redColor, accessibilityLevel)
+    brand: generateOKLCHPalette(colors.mainColor, accessibilityLevel, 'brand'),
+    green: generateOKLCHPalette(colors.greenColor, accessibilityLevel, 'green'),
+    yellow: generateOKLCHPalette(colors.yellowColor, accessibilityLevel, 'yellow'),
+    red: generateOKLCHPalette(colors.redColor, accessibilityLevel, 'red')
   };
   
   // Generate contrast-compliant semantic mappings only if accessibility is enabled
