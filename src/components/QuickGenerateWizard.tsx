@@ -8,9 +8,7 @@ import {
   TextStrong,
   Notification,
   Tag,
-  Input,
   InputField,
-  Textarea,
   TextareaField,
   SwitchField,
   SwitchGroup,
@@ -18,13 +16,10 @@ import {
   CheckboxGroup,
   RadioField,
   RadioGroup,
-  Select,
   SelectField,
   SelectItem,
   Fieldset,
-  Legend,
-  Avatar,
-  Link
+  Legend
 } from '../../figma-sds/src/ui/primitives';
 
 import {
@@ -39,6 +34,97 @@ import {
 
 import { generateAllBrandPalettes, generateCSSFromPalettes, generateTokenExport, generateOKLCHPalette, type BrandPalettes } from '../utils/colorPaletteGenerator';
 
+// Helper function to find which shade matches the user's exact input color
+const findExactShade = (targetColor: string, palette: Record<string, string>): string => {
+  if (!palette || Object.keys(palette).length === 0) return '500'; // Default fallback
+  
+  // Look for exact match first
+  for (const [shade, color] of Object.entries(palette)) {
+    if (color.toLowerCase() === targetColor.toLowerCase()) {
+      return shade;
+    }
+  }
+  
+  // If no exact match found, the user's color should be one of the generated shades
+  // This is most commonly shade 500 (the middle tone) in design systems
+  return '500';
+};
+
+// Helper function to get the next darker shade in the ramp
+const getNextDarkerShade = (currentShade: string): string => {
+  const shadeOrder = ['100', '200', '300', '400', '500', '600', '700', '800', '900', '1000'];
+  const currentIndex = shadeOrder.indexOf(currentShade);
+  
+  // If not found in the array, default to a safe hover shade
+  if (currentIndex === -1) {
+    return '600'; // Safe default hover shade
+  }
+  
+  // If already at the darkest (1000), stay at 1000
+  if (currentIndex === shadeOrder.length - 1) {
+    return currentShade;
+  }
+  
+  // Return the next darker shade
+  return shadeOrder[currentIndex + 1];
+};
+
+// Helper function to calculate color contrast (simple RGB-based approximation)
+const calculateContrast = (color1: string, color2: string): number => {
+  const getLuminance = (hex: string): number => {
+    const rgb = hex.replace('#', '');
+    const r = parseInt(rgb.slice(0, 2), 16) / 255;
+    const g = parseInt(rgb.slice(2, 4), 16) / 255;
+    const b = parseInt(rgb.slice(4, 6), 16) / 255;
+    
+    // Convert to linear RGB
+    const toLinear = (c: number) => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    const rLin = toLinear(r);
+    const gLin = toLinear(g);
+    const bLin = toLinear(b);
+    
+    // Calculate relative luminance
+    return 0.2126 * rLin + 0.7152 * gLin + 0.0722 * bLin;
+  };
+  
+  const lum1 = getLuminance(color1);
+  const lum2 = getLuminance(color2);
+  const lighter = Math.max(lum1, lum2);
+  const darker = Math.min(lum1, lum2);
+  
+  return (lighter + 0.05) / (darker + 0.05);
+};
+
+// Helper function to find the best text color shade for contrast
+const findOptimalTextShade = (
+  _backgroundShade: string, 
+  backgroundColor: string, 
+  palette: Record<string, string>,
+  preferLight: boolean = true
+): string => {
+  const shadeOrder = ['100', '200', '300', '400', '500', '600', '700', '800', '900', '1000'];
+  const testOrder = preferLight ? shadeOrder : [...shadeOrder].reverse();
+  
+  // First try to find a shade that meets 4.5:1 contrast ratio (WCAG AA)
+  for (const shade of testOrder) {
+    const textColor = palette[shade];
+    if (textColor && calculateContrast(backgroundColor, textColor) >= 4.5) {
+      return shade;
+    }
+  }
+  
+  // If no shade meets 4.5:1, fall back to 3:1 contrast ratio (minimum readable)
+  for (const shade of testOrder) {
+    const textColor = palette[shade];
+    if (textColor && calculateContrast(backgroundColor, textColor) >= 3.0) {
+      return shade;
+    }
+  }
+  
+  // Final fallback to extreme ends if nothing meets any contrast requirement
+  return preferLight ? '100' : '1000';
+};
+
 interface BrandInputs {
   mainColor: string;
   greenColor: string;
@@ -49,6 +135,7 @@ interface BrandInputs {
   fontFamilyMono: string;
   baseFontSize: number;
   accessibilityLevel: 'AA' | 'AAA';
+  enableAccessibilityAdjustments: boolean;
   typographyMappings: {
     'sds-typography-body-font-family': 'sans' | 'serif' | 'mono';
     'sds-typography-heading-font-family': 'sans' | 'serif' | 'mono';
@@ -142,6 +229,7 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
     fontFamilyMono: 'roboto mono',
     baseFontSize: 16,
     accessibilityLevel: 'AA',
+    enableAccessibilityAdjustments: false,
     typographyMappings: {
       'sds-typography-body-font-family': 'sans',
       'sds-typography-heading-font-family': 'sans',
@@ -360,18 +448,52 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
     cssVars['--sds-color-text-default-default'] = 'var(--sds-color-gray-900)';
     cssVars['--sds-color-text-default-secondary'] = 'var(--sds-color-gray-500)';
     
-    // Brand semantic tokens using the brand palette (matching SDS theme.css exactly)
-    cssVars['--sds-color-background-brand-default'] = `var(--sds-color-brand-800)`;
-    cssVars['--sds-color-background-brand-hover'] = `var(--sds-color-brand-900)`;
+    // Brand semantic tokens - find closest shade to user's color
+    if (brandInputs.enableAccessibilityAdjustments && generatedPalettes && 'semantics' in generatedPalettes && generatedPalettes.semantics) {
+      // Use accessibility-adjusted semantic mappings
+      const semantics = generatedPalettes.semantics as Record<string, Record<string, string>>;
+      const brandSemantics = semantics.brand;
+      if (brandSemantics) {
+        cssVars['--sds-color-background-brand-default'] = `var(--sds-color-brand-${brandSemantics['background-default']})`;
+        cssVars['--sds-color-background-brand-hover'] = `var(--sds-color-brand-${brandSemantics['background-hover']})`;
+        cssVars['--sds-color-text-brand-on-brand'] = `var(--sds-color-brand-${brandSemantics['text-on-brand']})`;
+        cssVars['--sds-color-text-brand-default'] = `var(--sds-color-brand-${brandSemantics['text-default']})`;
+        cssVars['--sds-color-border-brand-default'] = `var(--sds-color-brand-${brandSemantics['border-default']})`;
+      } else {
+        // Fallback to user color approach
+        const userColorShade = findExactShade(brandInputs.mainColor, generatedPalettes?.brand || {});
+        const darkerShade = getNextDarkerShade(userColorShade);
+        const backgroundColor = generatedPalettes?.brand[userColorShade] || brandInputs.mainColor;
+        const optimalTextShade = findOptimalTextShade(userColorShade, backgroundColor, generatedPalettes?.brand || {}, true);
+        
+        cssVars['--sds-color-background-brand-default'] = `var(--sds-color-brand-${userColorShade})`;
+        cssVars['--sds-color-background-brand-hover'] = `var(--sds-color-brand-${darkerShade})`;
+        cssVars['--sds-color-text-brand-on-brand'] = `var(--sds-color-brand-${optimalTextShade})`;
+        cssVars['--sds-color-text-brand-default'] = `var(--sds-color-brand-800)`;
+        cssVars['--sds-color-border-brand-default'] = `var(--sds-color-brand-${userColorShade})`;
+      }
+    } else {
+      // Find which shade the user's input color became in the generated palette
+      const userColorShade = findExactShade(brandInputs.mainColor, generatedPalettes?.brand || {});
+      const darkerShade = getNextDarkerShade(userColorShade);
+      const backgroundColor = generatedPalettes?.brand[userColorShade] || brandInputs.mainColor;
+      const optimalTextShade = findOptimalTextShade(userColorShade, backgroundColor, generatedPalettes?.brand || {}, true);
+      
+      cssVars['--sds-color-background-brand-default'] = `var(--sds-color-brand-${userColorShade})`;
+      cssVars['--sds-color-background-brand-hover'] = `var(--sds-color-brand-${darkerShade})`; // Slightly darker shade
+      cssVars['--sds-color-text-brand-on-brand'] = `var(--sds-color-brand-${optimalTextShade})`; // Optimal contrast text
+      cssVars['--sds-color-icon-brand-on-brand'] = `var(--sds-color-brand-${optimalTextShade})`; // Same for icons
+      cssVars['--sds-color-text-brand-default'] = `var(--sds-color-brand-800)`; // Dark text for page
+      cssVars['--sds-color-border-brand-default'] = `var(--sds-color-brand-${userColorShade})`;
+    }
+    
+    // Standard brand semantic tokens (always available)
     cssVars['--sds-color-background-brand-secondary'] = `var(--sds-color-brand-200)`;
     cssVars['--sds-color-background-brand-secondary-hover'] = `var(--sds-color-brand-300)`;
     cssVars['--sds-color-background-brand-tertiary'] = `var(--sds-color-brand-100)`;
     cssVars['--sds-color-background-brand-tertiary-hover'] = `var(--sds-color-brand-200)`;
-    cssVars['--sds-color-border-brand-default'] = `var(--sds-color-brand-800)`;
     cssVars['--sds-color-border-brand-secondary'] = `var(--sds-color-brand-600)`;
     cssVars['--sds-color-border-brand-tertiary'] = `var(--sds-color-brand-500)`;
-    cssVars['--sds-color-text-brand-default'] = `var(--sds-color-brand-800)`;
-    cssVars['--sds-color-text-brand-on-brand'] = `var(--sds-color-brand-100)`;
     cssVars['--sds-color-text-brand-on-brand-secondary'] = `var(--sds-color-brand-900)`;
     cssVars['--sds-color-text-brand-on-brand-tertiary'] = `var(--sds-color-brand-800)`;
     cssVars['--sds-color-text-brand-secondary'] = `var(--sds-color-brand-600)`;
@@ -383,23 +505,84 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
     cssVars['--sds-color-icon-brand-secondary'] = `var(--sds-color-brand-600)`;
     cssVars['--sds-color-icon-brand-tertiary'] = `var(--sds-color-brand-500)`;
     
-    // Success tokens using the green palette
-    cssVars['--sds-color-background-success-default'] = `var(--sds-color-green-500)`;
+    // Success semantic tokens - find closest shade to user's color
+    const userSuccessShade = findExactShade(brandInputs.greenColor, generatedPalettes?.green || {});
+    const darkerSuccessShade = getNextDarkerShade(userSuccessShade);
+    const successBackgroundColor = generatedPalettes?.green[userSuccessShade] || brandInputs.greenColor;
+    const optimalSuccessTextShade = findOptimalTextShade(userSuccessShade, successBackgroundColor, generatedPalettes?.green || {}, true);
+    
+    cssVars['--sds-color-background-success-default'] = `var(--sds-color-green-${userSuccessShade})`;
+    cssVars['--sds-color-background-success-hover'] = `var(--sds-color-green-${darkerSuccessShade})`;
+    cssVars['--sds-color-text-success-on-success'] = `var(--sds-color-green-${optimalSuccessTextShade})`;
+    cssVars['--sds-color-icon-success-on-success'] = `var(--sds-color-green-${optimalSuccessTextShade})`;
     cssVars['--sds-color-text-success-default'] = `var(--sds-color-green-800)`;
-    cssVars['--sds-color-border-success-default'] = `var(--sds-color-green-600)`;
+    cssVars['--sds-color-border-success-default'] = `var(--sds-color-green-${userSuccessShade})`;
     
-    cssVars['--sds-color-background-warning-default'] = `var(--sds-color-yellow-500)`;
+    // Warning semantic tokens - find closest shade to user's color  
+    const userWarningShade = findExactShade(brandInputs.yellowColor, generatedPalettes?.yellow || {});
+    const darkerWarningShade = getNextDarkerShade(userWarningShade);
+    const warningBackgroundColor = generatedPalettes?.yellow[userWarningShade] || brandInputs.yellowColor;
+    const optimalWarningTextShade = findOptimalTextShade(userWarningShade, warningBackgroundColor, generatedPalettes?.yellow || {}, true);
+    
+    cssVars['--sds-color-background-warning-default'] = `var(--sds-color-yellow-${userWarningShade})`;
+    cssVars['--sds-color-background-warning-hover'] = `var(--sds-color-yellow-${darkerWarningShade})`;
+    cssVars['--sds-color-text-warning-on-warning'] = `var(--sds-color-yellow-${optimalWarningTextShade})`;
+    cssVars['--sds-color-icon-warning-on-warning'] = `var(--sds-color-yellow-${optimalWarningTextShade})`;
     cssVars['--sds-color-text-warning-default'] = `var(--sds-color-yellow-800)`;
-    cssVars['--sds-color-border-warning-default'] = `var(--sds-color-yellow-600)`;
+    cssVars['--sds-color-border-warning-default'] = `var(--sds-color-yellow-${userWarningShade})`;
     
-    // Danger tokens - complete set matching SDS theme.css exactly (light theme mapping)
-    cssVars['--sds-color-background-danger-default'] = `var(--sds-color-red-500)`;
-    cssVars['--sds-color-background-danger-hover'] = `var(--sds-color-red-600)`;
+    // Standard success secondary/tertiary tokens (always available)
+    cssVars['--sds-color-background-success-secondary'] = `var(--sds-color-green-200)`;
+    cssVars['--sds-color-background-success-secondary-hover'] = `var(--sds-color-green-300)`;
+    cssVars['--sds-color-background-success-tertiary'] = `var(--sds-color-green-100)`;
+    cssVars['--sds-color-background-success-tertiary-hover'] = `var(--sds-color-green-200)`;
+    
+    // Danger semantic tokens - find closest shade to user's color
+    if (brandInputs.enableAccessibilityAdjustments && generatedPalettes && 'semantics' in generatedPalettes && generatedPalettes.semantics) {
+      // Use accessibility-adjusted semantic mappings
+      const semantics = generatedPalettes.semantics as Record<string, Record<string, string>>;
+      const dangerSemantics = semantics.danger;
+      if (dangerSemantics) {
+        cssVars['--sds-color-background-danger-default'] = `var(--sds-color-red-${dangerSemantics['background-default']})`;
+        cssVars['--sds-color-background-danger-hover'] = `var(--sds-color-red-${dangerSemantics['background-hover']})`;
+        cssVars['--sds-color-background-danger-tertiary'] = `var(--sds-color-red-${dangerSemantics['background-tertiary']})`;
+        cssVars['--sds-color-text-danger-on-danger'] = `var(--sds-color-red-${dangerSemantics['text-on-danger']})`;
+        cssVars['--sds-color-text-danger-default'] = `var(--sds-color-red-${dangerSemantics['text-default']})`;
+        cssVars['--sds-color-border-danger-default'] = `var(--sds-color-red-${dangerSemantics['border-default']})`;
+      } else {
+        // Fallback to user color approach
+        const userDangerShade = findExactShade(brandInputs.redColor, generatedPalettes?.red || {});
+        const darkerDangerShade = getNextDarkerShade(userDangerShade);
+        const dangerBackgroundColor = generatedPalettes?.red[userDangerShade] || brandInputs.redColor;
+        const optimalDangerTextShade = findOptimalTextShade(userDangerShade, dangerBackgroundColor, generatedPalettes?.red || {}, true);
+        
+        cssVars['--sds-color-background-danger-default'] = `var(--sds-color-red-${userDangerShade})`;
+        cssVars['--sds-color-background-danger-hover'] = `var(--sds-color-red-${darkerDangerShade})`;
+        cssVars['--sds-color-background-danger-tertiary'] = `var(--sds-color-red-100)`;
+        cssVars['--sds-color-text-danger-on-danger'] = `var(--sds-color-red-${optimalDangerTextShade})`;
+        cssVars['--sds-color-text-danger-default'] = `var(--sds-color-red-700)`;
+        cssVars['--sds-color-border-danger-default'] = `var(--sds-color-red-${userDangerShade})`;
+      }
+    } else {
+      // Find which shade the user's input color became in the generated palette
+      const userDangerShade = findExactShade(brandInputs.redColor, generatedPalettes?.red || {});
+      const darkerDangerShade = getNextDarkerShade(userDangerShade);
+      const dangerBackgroundColor = generatedPalettes?.red[userDangerShade] || brandInputs.redColor;
+      const optimalDangerTextShade = findOptimalTextShade(userDangerShade, dangerBackgroundColor, generatedPalettes?.red || {}, true);
+      
+      cssVars['--sds-color-background-danger-default'] = `var(--sds-color-red-${userDangerShade})`;
+      cssVars['--sds-color-background-danger-hover'] = `var(--sds-color-red-${darkerDangerShade})`;
+      cssVars['--sds-color-background-danger-tertiary'] = `var(--sds-color-red-100)`;
+      cssVars['--sds-color-text-danger-on-danger'] = `var(--sds-color-red-${optimalDangerTextShade})`; // Optimal contrast text
+      cssVars['--sds-color-icon-danger-on-danger'] = `var(--sds-color-red-${optimalDangerTextShade})`; // Same for icons
+      cssVars['--sds-color-text-danger-default'] = `var(--sds-color-red-700)`;
+      cssVars['--sds-color-border-danger-default'] = `var(--sds-color-red-${userDangerShade})`;
+    }
+    
+    // Standard danger semantic tokens (always available)
     cssVars['--sds-color-background-danger-secondary'] = `var(--sds-color-red-200)`;
     cssVars['--sds-color-background-danger-secondary-hover'] = `var(--sds-color-red-300)`;
-    cssVars['--sds-color-background-danger-tertiary'] = `var(--sds-color-red-100)`;
     cssVars['--sds-color-background-danger-tertiary-hover'] = `var(--sds-color-red-200)`;
-    cssVars['--sds-color-border-danger-default'] = `var(--sds-color-red-700)`;
     cssVars['--sds-color-border-danger-secondary'] = `var(--sds-color-red-600)`;
     cssVars['--sds-color-border-danger-tertiary'] = `var(--sds-color-red-500)`;
     cssVars['--sds-color-icon-danger-default'] = `var(--sds-color-red-700)`;
@@ -408,8 +591,6 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
     cssVars['--sds-color-icon-danger-on-danger-tertiary'] = `var(--sds-color-red-700)`;
     cssVars['--sds-color-icon-danger-secondary'] = `var(--sds-color-red-600)`;
     cssVars['--sds-color-icon-danger-tertiary'] = `var(--sds-color-red-500)`;
-    cssVars['--sds-color-text-danger-default'] = `var(--sds-color-red-700)`;
-    cssVars['--sds-color-text-danger-on-danger'] = `var(--sds-color-red-100)`;
     cssVars['--sds-color-text-danger-on-danger-secondary'] = `var(--sds-color-red-700)`;
     cssVars['--sds-color-text-danger-on-danger-tertiary'] = `var(--sds-color-red-700)`;
     cssVars['--sds-color-text-danger-secondary'] = `var(--sds-color-red-600)`;
@@ -425,15 +606,11 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
     cssVars['--sds-color-text-positive-on-positive'] = `var(--sds-color-green-100)`;
     cssVars['--sds-color-icon-positive-default'] = `var(--sds-color-green-800)`;
 
-    // Essential warning tokens
-    cssVars['--sds-color-background-warning-default'] = `var(--sds-color-yellow-400)`;
-    cssVars['--sds-color-background-warning-hover'] = `var(--sds-color-yellow-500)`;
+    // Standard warning secondary/tertiary tokens (always available)
     cssVars['--sds-color-background-warning-secondary'] = `var(--sds-color-yellow-200)`;
+    cssVars['--sds-color-background-warning-secondary-hover'] = `var(--sds-color-yellow-300)`;
     cssVars['--sds-color-background-warning-tertiary'] = `var(--sds-color-yellow-100)`;
-    cssVars['--sds-color-border-warning-default'] = `var(--sds-color-yellow-900)`;
-    cssVars['--sds-color-text-warning-default'] = `var(--sds-color-yellow-900)`;
-    cssVars['--sds-color-text-warning-on-warning'] = `var(--sds-color-yellow-1000)`;
-    cssVars['--sds-color-icon-warning-default'] = `var(--sds-color-yellow-900)`;
+    cssVars['--sds-color-background-warning-tertiary-hover'] = `var(--sds-color-yellow-200)`;
 
     // Typography primitive tokens - all three families
     cssVars['--sds-typography-family-sans'] = `"${brandInputs.fontFamilySans}", sans-serif`;
@@ -529,7 +706,7 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
     }
   }, [generatedCSSVars]);
 
-  const handleInputChange = (field: keyof BrandInputs, value: string | number) => {
+  const handleInputChange = (field: keyof BrandInputs, value: string | number | boolean) => {
     setBrandInputs(prev => ({
       ...prev,
       [field]: value
@@ -557,7 +734,7 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
         greenColor: brandInputs.greenColor,
         yellowColor: brandInputs.yellowColor,
         redColor: brandInputs.redColor
-      }, brandInputs.accessibilityLevel);
+      }, brandInputs.enableAccessibilityAdjustments ? brandInputs.accessibilityLevel : undefined);
       
       // Generate CSS from palettes
       const css = generateCSSFromPalettes(
@@ -567,12 +744,15 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
         brandInputs.fontFamilyMono,
         brandInputs.typographyMappings,
         brandInputs.baseFontSize,
-        brandInputs.accessibilityLevel
+        brandInputs.enableAccessibilityAdjustments ? brandInputs.accessibilityLevel : undefined
       );
       
       setGeneratedPalettes(palettes);
       setGeneratedCSS(css);
       setStep('preview');
+      
+      // Scroll to top when changing to preview
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
       console.error('Failed to generate palettes:', error);
       alert('Failed to generate color palettes. Please check your color values.');
@@ -601,7 +781,7 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
       brandInputs.fontFamilyMono,
       brandInputs.typographyMappings,
       brandInputs.baseFontSize,
-      brandInputs.accessibilityLevel
+      brandInputs.enableAccessibilityAdjustments ? brandInputs.accessibilityLevel : undefined
     );
     
     const blob = new Blob([JSON.stringify(tokens, null, 2)], { type: 'application/json' });
@@ -818,6 +998,39 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
                       defaultSDSColors={defaultSDSPalettes.red} 
                     />
                   </Flex>
+
+                  {/* Accessibility Controls */}
+                  <Flex direction="column" gap="400">
+                    <Flex direction="column" gap="300">
+                      <Text>Accessibility Adjustments</Text>
+                      <Text style={{ fontSize: '0.875rem', color: 'var(--sds-color-text-default-secondary)' } as React.CSSProperties}>
+                        Choose whether to automatically adjust your colors for better contrast
+                      </Text>
+                      <SwitchField 
+                        label="Auto-adjust colors for accessibility compliance"
+                        isSelected={brandInputs.enableAccessibilityAdjustments}
+                        onChange={(value: boolean) => handleInputChange('enableAccessibilityAdjustments', value)}
+                      />
+                    </Flex>
+                    
+                    {brandInputs.enableAccessibilityAdjustments && (
+                      <Flex direction="column" gap="300">
+                        <Text>Compliance Level</Text>
+                        <Text style={{ fontSize: '0.875rem', color: 'var(--sds-color-text-default-secondary)' } as React.CSSProperties}>
+                          Controls contrast ratios for adjusted color combinations
+                        </Text>
+                        <div style={{ width: '200px' } as React.CSSProperties}>
+                          <SelectField
+                            selectedKey={brandInputs.accessibilityLevel}
+                            onSelectionChange={(value) => handleInputChange('accessibilityLevel', value as 'AA' | 'AAA')}
+                          >
+                            <SelectItem id="AA">WCAG AA (4.5:1 contrast)</SelectItem>
+                            <SelectItem id="AAA">WCAG AAA (7:1 contrast)</SelectItem>
+                          </SelectField>
+                        </div>
+                      </Flex>
+                    )}
+                  </Flex>
                 </Flex>
               </Section>
 
@@ -859,7 +1072,7 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
                   </Flex>
 
                   <Flex direction="column" gap="300">
-                    <Text>Base Font Size (rem)</Text>
+                    <Text>Base Font Size</Text>
                     <input
                       type="number"
                       value={brandInputs.baseFontSize}
@@ -869,22 +1082,6 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
                       max="24"
                       step="1"
                     />
-                  </Flex>
-
-                  <Flex direction="column" gap="300">
-                    <Text>Accessibility Compliance Level</Text>
-                    <Text style={{ fontSize: '0.875rem', color: 'var(--sds-color-text-default-secondary)' } as React.CSSProperties}>
-                      Controls color contrast ratios for text and background pairings
-                    </Text>
-                    <div style={{ width: '200px' } as React.CSSProperties}>
-                      <SelectField
-                        selectedKey={brandInputs.accessibilityLevel}
-                        onSelectionChange={(value) => handleInputChange('accessibilityLevel', value as 'AA' | 'AAA')}
-                      >
-                        <SelectItem id="AA">WCAG AA (4.5:1 contrast)</SelectItem>
-                        <SelectItem id="AAA">WCAG AAA (7:1 contrast)</SelectItem>
-                      </SelectField>
-                    </div>
                   </Flex>
                  </Flex>
               </Section>
@@ -939,7 +1136,10 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
           <Flex direction="column" gap="600" style={{ maxWidth: '800px', margin: '0 auto' } as React.CSSProperties}>
             {/* Header */}
             <Flex direction="column" alignSecondary="center" gap="400">
-              <Button variant="subtle" onClick={() => setStep('inputs')}>← Edit Inputs</Button>
+              <Button variant="subtle" onClick={() => {
+                setStep('inputs');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}>← Edit Inputs</Button>
               <TextHeading>Your Generated Design System</TextHeading>
               <TextSubheading>Preview your components with the new design tokens</TextSubheading>
             </Flex>
@@ -1089,7 +1289,10 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
                 <Button onClick={exportCSS}>Export CSS</Button>
                 <Button onClick={exportForFigma}>Export for Figma</Button>
               </Flex>
-              <Button variant="brand-primary" onClick={() => setStep('complete')}>Complete Setup</Button>
+              <Button variant="brand-primary" onClick={() => {
+                setStep('complete');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}>Complete Setup</Button>
             </Flex>
           </Flex>
         </Section>
@@ -1115,7 +1318,10 @@ const QuickGenerateWizard: React.FC<QuickGenerateWizardProps> = ({ onBack }) => 
           </Flex>
 
           <Flex direction="row" gap="300" className="keep-row">
-            <Button onClick={() => setStep('preview')}>← Back to Preview</Button>
+            <Button onClick={() => {
+              setStep('preview');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}>← Back to Preview</Button>
             <Button variant="brand-primary" onClick={onBack}>Start Over</Button>
           </Flex>
         </Flex>

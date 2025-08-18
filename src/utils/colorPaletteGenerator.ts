@@ -1,9 +1,9 @@
 import { oklch, formatHex, interpolate, wcagContrast } from 'culori';
 
 /**
- * Extract lightness values from actual SDS color palettes to maintain consistent progression
+ * Extract lightness and chroma values from actual SDS color palettes to maintain consistent progression
  */
-function extractSDSLightnessValues(): Record<string, number> {
+function extractSDSColorValues(): Record<string, { l: number; c: number }> {
   // Actual SDS red palette values for analysis
   const sdsRed = {
     100: '#fee9e7',
@@ -18,29 +18,31 @@ function extractSDSLightnessValues(): Record<string, number> {
     1000: '#300603'
   };
   
-  const lightnessValues: Record<string, number> = {};
+  const colorValues: Record<string, { l: number; c: number }> = {};
   
   Object.entries(sdsRed).forEach(([shade, hex]) => {
     try {
       const color = oklch(hex);
-      if (color && typeof color.l === 'number') {
-        lightnessValues[shade] = color.l;
+      if (color && typeof color.l === 'number' && typeof color.c === 'number') {
+        colorValues[shade] = { l: color.l, c: color.c };
       } else {
         throw new Error(`Invalid OKLCH conversion for ${hex}`);
       }
     } catch (error) {
       console.warn(`Failed to parse ${hex} for shade ${shade}, using fallback`);
-      // Fallback to approximated values
-      const fallbacks: Record<string, number> = {
-        100: 0.95, 200: 0.90, 300: 0.82, 400: 0.70, 500: 0.55,
-        600: 0.45, 700: 0.35, 800: 0.25, 900: 0.15, 1000: 0.08
+      // Fallback to approximated values based on typical color palette progression
+      const fallbacks: Record<string, { l: number; c: number }> = {
+        100: { l: 0.95, c: 0.02 }, 200: { l: 0.90, c: 0.05 }, 300: { l: 0.82, c: 0.09 }, 
+        400: { l: 0.70, c: 0.16 }, 500: { l: 0.55, c: 0.23 }, 600: { l: 0.45, c: 0.23 },
+        700: { l: 0.35, c: 0.23 }, 800: { l: 0.25, c: 0.23 }, 900: { l: 0.15, c: 0.23 }, 
+        1000: { l: 0.08, c: 0.23 }
       };
-      lightnessValues[shade] = fallbacks[shade] || 0.5;
+      colorValues[shade] = fallbacks[shade] || { l: 0.5, c: 0.15 };
     }
   });
   
-  console.log('Extracted SDS lightness values:', lightnessValues);
-  return lightnessValues;
+  console.log('Extracted SDS color values:', colorValues);
+  return colorValues;
 }
 
 /**
@@ -85,12 +87,167 @@ function adjustForContrast(
 }
 
 /**
+ * Find the best primitive shade that meets contrast requirements against a reference color
+ */
+function findOptimalContrastShade(
+  palette: Record<string, string>,
+  referenceColor: string,
+  accessibilityLevel: 'AA' | 'AAA',
+  preferLighter: boolean = true
+): string {
+  const requiredRatio = accessibilityLevel === 'AAA' ? 7 : 4.5;
+  const shades = ['100', '200', '300', '400', '500', '600', '700', '800', '900', '1000'];
+  
+  // Sort shades based on preference (lighter first or darker first)
+  const sortedShades = preferLighter ? shades : [...shades].reverse();
+  
+  // Find the first shade that meets contrast requirements
+  for (const shade of sortedShades) {
+    const shadeColor = palette[shade];
+    if (shadeColor && wcagContrast(shadeColor, referenceColor) >= requiredRatio) {
+      return shade;
+    }
+  }
+  
+  // Fallback to the most extreme shade if nothing meets requirements
+  return preferLighter ? '100' : '1000';
+}
+
+/**
+ * Find the best text color that meets 3:1 contrast against a background
+ */
+function findOptimalTextShade(
+  palette: Record<string, string>,
+  backgroundColor: string,
+  preferLighter: boolean = true
+): string {
+  const requiredRatio = 3; // 3:1 minimum for text contrast
+  const shades = ['100', '200', '300', '400', '500', '600', '700', '800', '900', '1000'];
+  
+  // Sort shades based on preference (lighter first or darker first)
+  const sortedShades = preferLighter ? shades : [...shades].reverse();
+  
+  // Find the first shade that meets text contrast requirements
+  for (const shade of sortedShades) {
+    const shadeColor = palette[shade];
+    if (shadeColor && wcagContrast(shadeColor, backgroundColor) >= requiredRatio) {
+      return shade;
+    }
+  }
+  
+  // Fallback to the most extreme shade if nothing meets requirements
+  return preferLighter ? '100' : '1000';
+}
+
+/**
+ * Generate semantic color mappings with WCAG compliant component backgrounds
+ */
+function generateContrastCompliantSemantics(
+  palettes: BrandPalettes,
+  accessibilityLevel: 'AA' | 'AAA'
+): Record<string, Record<string, string>> {
+  // Page background (bg-default) - what component backgrounds need to contrast against
+  const pageBackground = '#ffffff'; // Default light mode page background
+  
+  const semantics: Record<string, Record<string, string>> = {
+    brand: {},
+    danger: {},
+    positive: {},
+    warning: {}
+  };
+  
+  // Brand semantics
+  // Background needs to meet AA/AAA contrast against page background
+  const brandBgShade = findOptimalContrastShade(palettes.brand, pageBackground, accessibilityLevel, false);
+  const brandBgColor = palettes.brand[brandBgShade];
+  // Text-on-brand needs 3:1 contrast against the chosen background color
+  const brandTextOnBrandShade = findOptimalTextShade(palettes.brand, brandBgColor, true); // 3:1 minimum for text
+  const brandTextDefaultShade = '800'; // Standard dark text on page
+  
+  semantics.brand = {
+    'background-default': brandBgShade,
+    'background-hover': findOptimalContrastShade(palettes.brand, pageBackground, accessibilityLevel, false),
+    'text-on-brand': brandTextOnBrandShade,
+    'text-default': brandTextDefaultShade,
+    'border-default': brandBgShade
+  };
+  
+  // Danger semantics
+  const dangerBgShade = findOptimalContrastShade(palettes.red, pageBackground, accessibilityLevel, false);
+  const dangerBgColor = palettes.red[dangerBgShade];
+  // Text-on-danger needs 3:1 contrast against the chosen background color
+  const dangerTextOnDangerShade = findOptimalTextShade(palettes.red, dangerBgColor, true); // 3:1 minimum
+  const dangerTextDefaultShade = '700'; // Standard danger text
+  
+  semantics.danger = {
+    'background-default': dangerBgShade,
+    'background-hover': findOptimalContrastShade(palettes.red, pageBackground, accessibilityLevel, false),
+    'background-tertiary': '100', // Light background variant
+    'text-on-danger': dangerTextOnDangerShade,
+    'text-default': dangerTextDefaultShade,
+    'border-default': dangerBgShade
+  };
+  
+  // Positive semantics
+  const positiveBgShade = findOptimalContrastShade(palettes.green, pageBackground, accessibilityLevel, false);
+  const positiveBgColor = palettes.green[positiveBgShade];
+  // Text-on-positive needs 3:1 contrast against the chosen background color
+  const positiveTextOnPositiveShade = findOptimalTextShade(palettes.green, positiveBgColor, true); // 3:1 minimum
+  const positiveTextDefaultShade = '800'; // Standard success text
+  
+  semantics.positive = {
+    'background-default': positiveBgShade,
+    'background-hover': findOptimalContrastShade(palettes.green, pageBackground, accessibilityLevel, false),
+    'background-tertiary': '100', // Light background variant
+    'text-on-positive': positiveTextOnPositiveShade,
+    'text-default': positiveTextDefaultShade,
+    'border-default': positiveBgShade
+  };
+  
+  // Warning semantics
+  const warningBgShade = findOptimalContrastShade(palettes.yellow, pageBackground, accessibilityLevel, false);
+  const warningBgColor = palettes.yellow[warningBgShade];
+  // Text-on-warning needs 3:1 contrast against the chosen background color
+  const warningTextOnWarningShade = findOptimalTextShade(palettes.yellow, warningBgColor, false); // 3:1 minimum, prefer dark text for yellow
+  const warningTextDefaultShade = '900'; // Standard warning text (darker for yellow)
+  
+  semantics.warning = {
+    'background-default': warningBgShade,
+    'background-hover': findOptimalContrastShade(palettes.yellow, pageBackground, accessibilityLevel, false),
+    'background-tertiary': '100', // Light background variant
+    'text-on-warning': warningTextOnWarningShade,
+    'text-default': warningTextDefaultShade,
+    'border-default': warningBgShade
+  };
+  
+  console.log(`Generated ${accessibilityLevel} compliant semantics:`, {
+    brand: {
+      bg: `${brandBgShade} (${brandBgColor} vs page)`,
+      textOnBg: `${brandTextOnBrandShade} (${palettes.brand[brandTextOnBrandShade]} vs ${brandBgColor})`
+    },
+    danger: {
+      bg: `${dangerBgShade} (${dangerBgColor} vs page)`,
+      textOnBg: `${dangerTextOnDangerShade} (${palettes.red[dangerTextOnDangerShade]} vs ${dangerBgColor})`
+    },
+    positive: {
+      bg: `${positiveBgShade} (${positiveBgColor} vs page)`,
+      textOnBg: `${positiveTextOnPositiveShade} (${palettes.green[positiveTextOnPositiveShade]} vs ${positiveBgColor})`
+    },
+    warning: {
+      bg: `${warningBgShade} (${warningBgColor} vs page)`,
+      textOnBg: `${warningTextOnWarningShade} (${palettes.yellow[warningTextOnWarningShade]} vs ${warningBgColor})`
+    }
+  });
+  return semantics;
+}
+
+/**
  * Generate a 10-shade palette (100-1000) using OKLCH color space
  * with lightness progression extracted from actual SDS palettes
  */
 export function generateOKLCHPalette(
   hexColor: string, 
-  accessibilityLevel: 'AA' | 'AAA' = 'AA'
+  accessibilityLevel?: 'AA' | 'AAA'
 ): Record<string, string> {
   try {
     // Convert hex to OKLCH
@@ -102,21 +259,35 @@ export function generateOKLCHPalette(
 
     const palette: Record<string, string> = {};
     
-    // Use actual SDS lightness progression for consistent results
-    const lightnessValues = extractSDSLightnessValues();
+    // Use actual SDS lightness and chroma progression for consistent results
+    const sdsColorValues = extractSDSColorValues();
+    
+    // Calculate chroma scaling factor based on user's color vs. SDS middle tone
+    const userChroma = baseColor.c || 0;
+    const sdsMiddleChroma = sdsColorValues['500'].c; // Use 500 as reference
+    const chromaScale = userChroma / sdsMiddleChroma;
 
-    // Generate each shade by adjusting lightness
-    Object.entries(lightnessValues).forEach(([shade, lightness]) => {
-      const shadeColor = {
-        ...baseColor,
-        l: lightness
-      };
-      
-      const hexValue = formatHex(shadeColor);
-      palette[shade] = hexValue || hexColor; // Fallback to original if conversion fails
+    // Generate each shade by adjusting both lightness and chroma
+    Object.entries(sdsColorValues).forEach(([shade, { l: lightness, c: sdsChroma }]) => {
+      // For shade 500, use the exact user input color
+      if (shade === '500') {
+        palette[shade] = hexColor;
+      } else {
+        // Scale the SDS chroma by the user's color intensity
+        const adjustedChroma = sdsChroma * chromaScale;
+        
+        const shadeColor = {
+          ...baseColor,
+          l: lightness,
+          c: adjustedChroma
+        };
+        
+        const hexValue = formatHex(shadeColor);
+        palette[shade] = hexValue || hexColor; // Fallback to original if conversion fails
+      }
       
       if (shade === '100') {
-        console.log(`Generated ${hexColor} shade-${shade}: ${hexValue} (lightness: ${lightness.toFixed(3)})`);
+        console.log(`Generated ${hexColor} shade-${shade}: ${palette[shade]} (L: ${lightness.toFixed(3)}, C: ${(sdsChroma * chromaScale).toFixed(3)})`);
       }
     });
 
@@ -173,12 +344,22 @@ export function generateAllBrandPalettes(colors: {
   greenColor: string;
   yellowColor: string;
   redColor: string;
-}, accessibilityLevel: 'AA' | 'AAA' = 'AA'): BrandPalettes {
-  return {
+}, accessibilityLevel?: 'AA' | 'AAA'): BrandPalettes & { 
+  semantics?: Record<string, Record<string, string>> 
+} {
+  const palettes = {
     brand: generateOKLCHPalette(colors.mainColor, accessibilityLevel),
     green: generateOKLCHPalette(colors.greenColor, accessibilityLevel),
     yellow: generateOKLCHPalette(colors.yellowColor, accessibilityLevel),
     red: generateOKLCHPalette(colors.redColor, accessibilityLevel)
+  };
+  
+  // Generate contrast-compliant semantic mappings only if accessibility is enabled
+  const semantics = accessibilityLevel ? generateContrastCompliantSemantics(palettes, accessibilityLevel) : undefined;
+  
+  return {
+    ...palettes,
+    semantics
   };
 }
 
@@ -186,7 +367,7 @@ export function generateAllBrandPalettes(colors: {
  * Generate CSS variables from brand palettes
  */
 export function generateCSSFromPalettes(
-  palettes: BrandPalettes,
+  palettes: BrandPalettes & { semantics?: Record<string, Record<string, string>> },
   fontFamilySans: string = 'Inter',
   fontFamilySerif: string = 'Georgia',
   fontFamilyMono: string = 'Monaco',
@@ -200,7 +381,7 @@ export function generateCSSFromPalettes(
     'sds-typography-code-font-family': 'mono'
   },
   baseFontSize: number = 16,
-  accessibilityLevel: 'AA' | 'AAA' = 'AA'
+  accessibilityLevel?: 'AA' | 'AAA'
 ): string {
   const css = [':root {'];
   
@@ -258,54 +439,72 @@ export function generateCSSFromPalettes(
   css.push(`  --sds-font-title-page: normal var(--sds-typography-title-page-font-weight) var(--sds-typography-title-page-size-base) var(--sds-typography-title-page-font-family);`);
   css.push(`  --sds-font-body-code: normal var(--sds-typography-code-font-weight) var(--sds-typography-code-size-base) var(--sds-typography-code-font-family);`);
 
-  // Semantic tokens that reference the primitives
+  // Semantic tokens
   css.push('');
-  css.push('  /* Brand semantic tokens */');
-  css.push(`  --sds-color-background-brand-default: var(--sds-color-brand-800);`);
-  css.push(`  --sds-color-background-brand-secondary: var(--sds-color-brand-700);`);
-  css.push(`  --sds-color-background-brand-tertiary: var(--sds-color-brand-100);`);
-  css.push(`  --sds-color-background-brand-default-hover: var(--sds-color-brand-900);`);
-  css.push(`  --sds-color-background-brand-secondary-hover: var(--sds-color-brand-800);`);
-  
-  css.push(`  --sds-color-text-brand-default: var(--sds-color-brand-800);`);
-  css.push(`  --sds-color-text-brand-secondary: var(--sds-color-brand-700);`);
-  css.push(`  --sds-color-text-brand-on-brand: var(--sds-color-brand-100);`);
-  
-  css.push(`  --sds-color-border-brand-default: var(--sds-color-brand-800);`);
-  css.push(`  --sds-color-border-brand-secondary: var(--sds-color-brand-700);`);
-  css.push(`  --sds-color-border-brand-default-hover: var(--sds-color-brand-900);`);
-  
-  css.push(`  --sds-color-icon-brand-default: var(--sds-color-brand-800);`);
-  css.push(`  --sds-color-icon-brand-secondary: var(--sds-color-brand-700);`);
-  css.push(`  --sds-color-icon-brand-on-brand: var(--sds-color-brand-100);`);
-
-  // Positive/Success semantic tokens
-  css.push('');
-  css.push('  /* Positive/Success semantic tokens */');
-  css.push(`  --sds-color-background-positive-default: var(--sds-color-green-600);`);
-  css.push(`  --sds-color-text-positive-default: var(--sds-color-green-700);`);
-  css.push(`  --sds-color-border-positive-default: var(--sds-color-green-600);`);
-  
-  // Warning semantic tokens
-  css.push('');
-  css.push('  /* Warning semantic tokens */');
-  css.push(`  --sds-color-background-warning-default: var(--sds-color-yellow-500);`);
-  css.push(`  --sds-color-text-warning-default: var(--sds-color-yellow-800);`);
-  css.push(`  --sds-color-border-warning-default: var(--sds-color-yellow-600);`);
-  
-  // Danger semantic tokens
-  css.push('');
-  css.push('  /* Danger semantic tokens - complete set for Button and Notification components */');
-  css.push(`  --sds-color-background-danger-default: var(--sds-color-red-600);`);
-  css.push(`  --sds-color-background-danger-hover: var(--sds-color-red-700);`);
-  css.push(`  --sds-color-background-danger-tertiary: var(--sds-color-red-100);`);
-  css.push(`  --sds-color-background-danger-tertiary-hover: var(--sds-color-red-200);`);
-  css.push(`  --sds-color-text-danger-default: var(--sds-color-red-700);`);
-  css.push(`  --sds-color-text-danger-on-danger: var(--sds-color-red-100);`);
-  css.push(`  --sds-color-text-danger-on-danger-tertiary: var(--sds-color-red-800);`);
-  css.push(`  --sds-color-border-danger-default: var(--sds-color-red-600);`);
-  css.push(`  --sds-color-border-danger-secondary: var(--sds-color-red-500);`);
-  css.push(`  --sds-color-icon-danger-on-danger-tertiary: var(--sds-color-red-700);`);
+  if (accessibilityLevel && palettes.semantics) {
+    css.push(`  /* Semantic tokens (${accessibilityLevel} compliant) */`);
+    const { brand, danger, positive, warning } = palettes.semantics;
+    
+    // Brand semantic tokens
+    css.push(`  --sds-color-background-brand-default: var(--sds-color-brand-${brand['background-default']});`);
+    css.push(`  --sds-color-background-brand-hover: var(--sds-color-brand-${brand['background-hover']});`);
+    css.push(`  --sds-color-text-brand-default: var(--sds-color-brand-${brand['text-default']});`);
+    css.push(`  --sds-color-text-brand-on-brand: var(--sds-color-brand-${brand['text-on-brand']});`);
+    css.push(`  --sds-color-border-brand-default: var(--sds-color-brand-${brand['border-default']});`);
+    
+    // Danger semantic tokens
+    css.push(`  --sds-color-background-danger-default: var(--sds-color-red-${danger['background-default']});`);
+    css.push(`  --sds-color-background-danger-hover: var(--sds-color-red-${danger['background-hover']});`);
+    css.push(`  --sds-color-background-danger-tertiary: var(--sds-color-red-${danger['background-tertiary']});`);
+    css.push(`  --sds-color-text-danger-default: var(--sds-color-red-${danger['text-default']});`);
+    css.push(`  --sds-color-text-danger-on-danger: var(--sds-color-red-${danger['text-on-danger']});`);
+    css.push(`  --sds-color-border-danger-default: var(--sds-color-red-${danger['border-default']});`);
+    
+    // Positive semantic tokens
+    css.push(`  --sds-color-background-positive-default: var(--sds-color-green-${positive['background-default']});`);
+    css.push(`  --sds-color-background-positive-hover: var(--sds-color-green-${positive['background-hover']});`);
+    css.push(`  --sds-color-background-positive-tertiary: var(--sds-color-green-${positive['background-tertiary']});`);
+    css.push(`  --sds-color-text-positive-default: var(--sds-color-green-${positive['text-default']});`);
+    css.push(`  --sds-color-text-positive-on-positive: var(--sds-color-green-${positive['text-on-positive']});`);
+    css.push(`  --sds-color-border-positive-default: var(--sds-color-green-${positive['border-default']});`);
+    
+    // Warning semantic tokens
+    css.push(`  --sds-color-background-warning-default: var(--sds-color-yellow-${warning['background-default']});`);
+    css.push(`  --sds-color-background-warning-hover: var(--sds-color-yellow-${warning['background-hover']});`);
+    css.push(`  --sds-color-background-warning-tertiary: var(--sds-color-yellow-${warning['background-tertiary']});`);
+    css.push(`  --sds-color-text-warning-default: var(--sds-color-yellow-${warning['text-default']});`);
+    css.push(`  --sds-color-text-warning-on-warning: var(--sds-color-yellow-${warning['text-on-warning']});`);
+    css.push(`  --sds-color-border-warning-default: var(--sds-color-yellow-${warning['border-default']});`);
+  } else {
+    // Standard semantic tokens (no accessibility adjustments)
+    css.push(`  /* Standard semantic tokens */`);
+    css.push(`  --sds-color-background-brand-default: var(--sds-color-brand-800);`);
+    css.push(`  --sds-color-background-brand-hover: var(--sds-color-brand-900);`);
+    css.push(`  --sds-color-text-brand-default: var(--sds-color-brand-800);`);
+    css.push(`  --sds-color-text-brand-on-brand: var(--sds-color-brand-100);`);
+    css.push(`  --sds-color-border-brand-default: var(--sds-color-brand-800);`);
+    
+    css.push(`  --sds-color-background-danger-default: var(--sds-color-red-500);`);
+    css.push(`  --sds-color-background-danger-hover: var(--sds-color-red-600);`);
+    css.push(`  --sds-color-background-danger-tertiary: var(--sds-color-red-100);`);
+    css.push(`  --sds-color-text-danger-default: var(--sds-color-red-700);`);
+    css.push(`  --sds-color-text-danger-on-danger: var(--sds-color-red-100);`);
+    css.push(`  --sds-color-border-danger-default: var(--sds-color-red-700);`);
+    
+    css.push(`  --sds-color-background-positive-default: var(--sds-color-green-500);`);
+    css.push(`  --sds-color-background-positive-hover: var(--sds-color-green-600);`);
+    css.push(`  --sds-color-background-positive-tertiary: var(--sds-color-green-100);`);
+    css.push(`  --sds-color-text-positive-default: var(--sds-color-green-800);`);
+    css.push(`  --sds-color-text-positive-on-positive: var(--sds-color-green-100);`);
+    css.push(`  --sds-color-border-positive-default: var(--sds-color-green-800);`);
+    
+    css.push(`  --sds-color-background-warning-default: var(--sds-color-yellow-400);`);
+    css.push(`  --sds-color-background-warning-hover: var(--sds-color-yellow-500);`);
+    css.push(`  --sds-color-background-warning-tertiary: var(--sds-color-yellow-100);`);
+    css.push(`  --sds-color-text-warning-default: var(--sds-color-yellow-900);`);
+    css.push(`  --sds-color-text-warning-on-warning: var(--sds-color-yellow-1000);`);
+    css.push(`  --sds-color-border-warning-default: var(--sds-color-yellow-900);`);
+  }
   
   css.push('}');
   
@@ -330,7 +529,7 @@ export function generateTokenExport(
     'sds-typography-code-font-family': 'mono'
   },
   baseFontSize: number = 16,
-  accessibilityLevel: 'AA' | 'AAA' = 'AA'
+  accessibilityLevel?: 'AA' | 'AAA'
 ): any {
   const tokens: any = {};
   
